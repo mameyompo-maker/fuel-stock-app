@@ -1,0 +1,7 @@
+.git
+.claude/
+*.env
+.env
+*.log
+# 作業メモ(個人の情報を含むので公開リポジトリに入れない)
+HANDOVER.md
