@@ -80,3 +80,40 @@ input:focus,select:focus{outline:2px solid var(--green);outline-offset:1px}
 .mtab th:first-child,.mtab td:first-child{text-align:left}
 .appfoot{text-align:center;color:var(--ink-soft);font:12px "IBM Plex Mono",monospace;margin-top:20px}
 .lnk{background:none;border:0;color:var(--ink-soft);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
+/* コード欄の目のマーク */
+.pw{position:relative;flex:1;min-width:0}
+.pw input{padding-right:50px}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:10px;background:transparent;color:var(--ink-soft);cursor:pointer;display:grid;place-items:center;padding:0}
+.eye:hover{color:var(--ink)}
+.eye:focus-visible{outline:2px solid var(--green)}
+.eye[aria-pressed=false] .slash{display:none}
+.hhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.hhead h2{margin:0}
+.warnline{color:#ffe0a0}
+button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* スマホ: 1列。管理者の欄はいちばん下 */
+#palco{display:flex;flex-direction:column}
+.cols,.colA,.colB{display:contents}
+#pAdmin{order:1}.appfoot{order:2}
+
+/* パソコン: 横に広げて、左に入力、右に一覧(見本の配置に寄せる) */
+@media (min-width:900px){
+  #palco{display:block;max-width:1180px;padding:28px 32px 48px}
+  .login-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .login-head h1{font-size:34px;margin-bottom:0}
+  .login-head .mark{flex-basis:100%;margin-bottom:-12px}
+  #pStock{padding:22px 24px}
+  .tankrow{gap:32px;align-items:center}
+  .tank{width:150px;min-height:250px;border-radius:20px}
+  .big{font-size:60px}
+  .row2{gap:40px;margin-top:16px}
+  .row2 b{font-size:30px}
+  .small{font-size:14px}
+  .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:18px;align-items:start}
+  .colA,.colB{display:block}
+  .item{padding:10px 8px;border-radius:8px}
+  .item:hover{background:var(--card2)}
+  .item .acts{flex-wrap:nowrap}
+}

@@ -54,6 +54,8 @@
     <div id="alerta" class="banner error" hidden></div>
   </section>
 
+  <div class="cols">
+  <div class="colA">
   <!-- 入力(管理者のみ) -->
   <section class="painel" id="pForm" hidden>
     <h2 id="formTitle">Registar</h2>
@@ -63,7 +65,8 @@
       <button type="button" data-tipo="reserva" data-t="plan">Uso previsto</button>
     </div>
     <label class="fld"><span data-t="date">Data</span><input type="date" id="fData"></label>
-    <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <div class="pv warnline" id="dWarn" hidden data-t="futureDate"></div>
+    <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
     <div class="quick" aria-label="+L">
       <button type="button" class="btn mini" data-q="20">+20</button><button type="button" class="btn mini" data-q="50">+50</button>
       <button type="button" class="btn mini" data-q="100">+100</button><button type="button" class="btn mini" data-q="200">+200</button>
@@ -76,6 +79,22 @@
     <button class="btn wide" id="btnCancel" hidden data-t="cancel">Cancelar</button>
   </section>
 
+  <!-- 管理者 -->
+  <section class="painel quiet" id="pAdmin">
+    <div id="adminOff">
+      <h2 data-t="adminTitle">Administrador</h2>
+      <p class="hint" data-t="adminHint"></p>
+      <div class="inline"><div class="pw"><input type="password" id="fCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-tph="codePh"><button type="button" class="eye" id="btnEye" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><line class="slash" x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2"/></svg></button></div><button class="btn principal" id="btnCode" data-t="activate">Ativar</button></div>
+    </div>
+    <div id="adminOn" hidden>
+      <div class="adminrow"><span class="chip" data-t="adminOn">Modo administrador</span>
+      <button class="btn mini" id="btnOut" data-t="signOut">Sair</button></div>
+      <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" data-tph="namePh"></label>
+    </div>
+  </section>
+
+  </div>
+  <div class="colB">
   <!-- 予定 -->
   <section class="painel" id="pResv">
     <h2 data-t="plans">Usos previstos</h2>
@@ -84,7 +103,7 @@
 
   <!-- 履歴 -->
   <section class="painel" id="pHist">
-    <h2 data-t="history">Histórico</h2>
+    <div class="hhead"><h2 data-t="history">Histórico</h2><button type="button" class="btn mini" id="btnCsv" data-t="csv">CSV</button></div>
     <div class="seg small" id="filtro">
       <button type="button" data-f="todos" class="on" data-t="fAll">Todos</button>
       <button type="button" data-f="compra" data-t="fBuy">Compras</button>
@@ -99,19 +118,8 @@
     <div id="lMes"></div>
   </section>
 
-  <!-- 管理者 -->
-  <section class="painel quiet" id="pAdmin">
-    <div id="adminOff">
-      <h2 data-t="adminTitle">Administrador</h2>
-      <p class="hint" data-t="adminHint"></p>
-      <div class="inline"><input type="password" id="fCode" autocomplete="off" data-tph="codePh"><button class="btn principal" id="btnCode" data-t="activate">Ativar</button></div>
-    </div>
-    <div id="adminOn" hidden>
-      <div class="adminrow"><span class="chip" data-t="adminOn">Modo administrador</span>
-      <button class="btn mini" id="btnOut" data-t="signOut">Sair</button></div>
-      <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" data-tph="namePh"></label>
-    </div>
-  </section>
+  </div>
+  </div>
 
   <footer class="appfoot"><span id="ver"></span> · <button class="lnk" id="btnReload" data-t="reload">Actualizar</button></footer>
 </main>

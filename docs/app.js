@@ -154,6 +154,8 @@ function render(){
   $('formTitle').textContent=S.editId?t('editTitle'):t('newRecord');
   $('btnSave').textContent=S.editId?t('update'):t('save');
   $('btnCancel').hidden=!S.editId;
+  dateWarn();
+  var vis=$('fCode').type==='text',eb=$('btnEye');eb.setAttribute('aria-pressed',vis?'true':'false');eb.title=t(vis?'hideCode':'showCode');eb.setAttribute('aria-label',eb.title);
   preview(c);
 
   var td=today(),pend=pendingIds(),h='';
@@ -199,6 +201,23 @@ function preview(c){
   else if(S.tipo==='uso')el.innerHTML=esc(t('stock'))+' '+esc(fmtL(c.stock))+' → <b class="'+(c.stock-l<0?'bad':'')+'">'+esc(fmtL(c.stock-l))+' L</b>';
   else el.innerHTML=esc(t('available'))+' '+esc(fmtL(c.avail))+' → <b class="'+(c.avail-l<0?'bad':'')+'">'+esc(fmtL(c.avail-l))+' L</b>';
   el.hidden=false;
+}
+
+/* 購入・使用の日付が今日より先なら、打ち間違いかもしれないので知らせる(止めはしない) */
+function dateWarn(){var d=$('fData').value;$('dWarn').hidden=!(S.tipo!=='reserva'&&d&&d>today())}
+
+/* 記録を CSV で保存(Excel で文字化けしないよう BOM を付ける。数式として読まれないよう先頭の = + - @ を無害にする) */
+function csvCell(v,txt){v=String(v==null?'':v);if(txt&&/^[=+\-@]/.test(v))v="'"+v;return /[",\n\r;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function exportCsv(){
+  var rows=[[t('date'),t('kind'),t('liters'),t('dest'),t('note'),t('nameLbl').replace(/\s*[(（].*$/,'')]];
+  var tn={compra:t('fBuy'),uso:t('fUse'),reserva:t('plan')};
+  S.movs.slice().sort(function(a,b){return a.data<b.data?-1:a.data>b.data?1:(a.criado||0)-(b.criado||0)}).forEach(function(m){
+    rows.push([m.data,tn[m.tipo]||m.tipo,m.litros,destName(m.destino),m.nota,m.quem]);
+  });
+  var body=rows.map(function(r){return r.map(function(v,i){return csvCell(v,i!==2)}).join(',')}).join('\r\n');
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+body],{type:'text/csv;charset=utf-8'}));
+  a.download='combustivel_'+today()+'.csv';document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 
 /* ---------- 動作 ---------- */
@@ -275,11 +294,14 @@ document.addEventListener('click',function(e){
   }
 });
 $('fLitros').addEventListener('input',function(){preview()});
+var saving=false;
 $('btnSave').onclick=function(){
+  if(saving)return; /* 二度押しで同じ記録が2件にならないように */
   var l=num($('fLitros').value);
   if(!(l>0)){msg(t('needLiters'),true);$('fLitros').focus();return}
   var p={tipo:S.tipo,data:$('fData').value||today(),litros:Math.round(l*10)/10,nota:$('fNota').value.trim().slice(0,120),destino:S.tipo==='compra'?'':$('fDest').value};
   if(S.editId){p.id=S.editId;mut('edit',p)}else{p.id=uid();p.criado=Date.now();mut('add',p)}
+  saving=true;$('btnSave').disabled=true;setTimeout(function(){saving=false;$('btnSave').disabled=false},900);
   clearForm();render();msg(S.online||DEMO?t('saved'):t('savedOffline'));
 };
 $('btnCancel').onclick=function(){clearForm();render()};
@@ -287,16 +309,29 @@ $('btnCap').onclick=function(){S.capEdit=true;$('fCap').value=String(S.cap);rend
 $('btnCapNo').onclick=function(){S.capEdit=false;render()};
 $('btnCapOk').onclick=function(){var v=num($('fCap').value);if(!(v>0))return;S.capEdit=false;S.cap=v;mut('cap',{litros:v})};
 $('fNome').addEventListener('change',function(){S.nome=$('fNome').value.trim().slice(0,30);LS.setItem('fuel_nome',S.nome)});
+var checking=false;
+function codeDone(){checking=false;var b=$('btnCode');b.disabled=false;b.textContent=t('activate');$('fCode').type='password'}
 $('btnCode').onclick=function(){
-  var code=$('fCode').value.trim();if(!code)return;
-  api('check',{token:code}).then(function(r){
+  var code=$('fCode').value.trim();if(!code||checking)return;
+  checking=true;$('btnCode').disabled=true;$('btnCode').textContent=t('checking');
+  api('check',{token:code}).then(function(r){codeDone();
     if(r&&r.ok){S.code=code;LS.setItem('fuel_code',code);S.admin=true;S.sendErr='';$('fCode').value='';render();flush()}
     else msg(t('badCode'),true);
   }).catch(function(){
+    codeDone();
     /* 圏外では確かめられないので仮に通す。送信のときにサーバーが判定する(JatLog と同じ) */
     S.code=code;LS.setItem('fuel_code',code);S.admin=true;$('fCode').value='';render();msg(t('codeOffline'),true);
   });
 };
+$('btnEye').onclick=function(){var f=$('fCode');f.type=f.type==='password'?'text':'password';render();f.focus()};
+$('btnCsv').onclick=exportCsv;
+$('fData').addEventListener('input',dateWarn);$('fData').addEventListener('change',dateWarn);
+/* Enter で実行(日本語入力の変換確定の Enter は除く) */
+function onEnter(el,fn){el.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}})}
+onEnter($('fCode'),function(){$('btnCode').click()});
+onEnter($('fLitros'),function(){$('btnSave').click()});
+onEnter($('fNota'),function(){$('btnSave').click()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.editId){clearForm();render()}});
 $('btnOut').onclick=function(){LS.removeItem('fuel_code');S.code='';S.admin=false;clearForm();render()};
 $('btnReload').onclick=function(){
   var p=(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.update().catch(function(){})}))}):Promise.resolve();
@@ -308,6 +343,8 @@ checkAdmin().then(load);
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register('sw.js').catch(function(){})}
 if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+/* パソコンで開きっぱなしにしても、ほかの人の記録が5分ごとに反映されるように */
+setInterval(function(){if(!document.hidden&&!flushing&&navigator.onLine!==false)load()},300000);
 window.addEventListener('online',function(){S.online=true;load()});
 window.addEventListener('offline',function(){S.online=false;render()});
 })();

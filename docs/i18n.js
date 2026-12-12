@@ -20,7 +20,8 @@ window.I18N = {
     editBtn: "修正", del: "削除", confirm: "本当に?", overCap: "容量超過",
     coverDays: "直近14日の平均({a} L/日)で約 {d} 日分", coverNone: "直近14日の使用がないため、日数は出せません。",
     alertShort: "{date} までに {l} L 足りなくなります。{l} L 以上の購入が必要です。",
-    over100: "在庫が容量を超えています。", negStock: "在庫がマイナスです。購入の記録漏れがないか確認してください。", usedNote: "(予定から)"
+    over100: "在庫が容量を超えています。", negStock: "在庫がマイナスです。購入の記録漏れがないか確認してください。", usedNote: "(予定から)",
+    showCode: "コードを表示", hideCode: "コードを隠す", checking: "確認中…", csv: "CSV で保存", kind: "種類", futureDate: "日付が今日より先になっています。合っていますか?"
   },
   pt: {
     mark: "ADM · COMBUSTÍVEL", title: "Stock de gasóleo", stock: "Stock", reserved: "Reservado", available: "Disponível",
@@ -43,7 +44,8 @@ window.I18N = {
     editBtn: "Corrigir", del: "Apagar", confirm: "Confirmar?", overCap: "acima da capacidade",
     coverDays: "Cerca de {d} dias com o consumo médio dos últimos 14 dias ({a} L/dia)", coverNone: "Sem consumo nos últimos 14 dias: não é possível estimar os dias.",
     alertShort: "Vai faltar gasóleo a {date}: faltam {l} L. É preciso comprar pelo menos {l} L.",
-    over100: "O stock excede a capacidade.", negStock: "O stock está negativo. Verifique se falta registar alguma compra.", usedNote: "(da previsão)"
+    over100: "O stock excede a capacidade.", negStock: "O stock está negativo. Verifique se falta registar alguma compra.", usedNote: "(da previsão)",
+    showCode: "Mostrar código", hideCode: "Ocultar código", checking: "A verificar…", csv: "Exportar CSV", kind: "Tipo", futureDate: "A data é posterior a hoje. Está certa?"
   },
   en: {
     mark: "ADM · COMBUSTÍVEL", title: "Fuel stock", stock: "Stock", reserved: "Reserved", available: "Available",
@@ -66,6 +68,7 @@ window.I18N = {
     editBtn: "Correct", del: "Delete", confirm: "Sure?", overCap: "over capacity",
     coverDays: "About {d} days at the average use of the last 14 days ({a} L/day)", coverNone: "No use in the last 14 days, so days of cover cannot be estimated.",
     alertShort: "Fuel will run short by {date}: {l} L missing. Buy at least {l} L.",
-    over100: "Stock exceeds the capacity.", negStock: "Stock is negative. Check whether a purchase is missing.", usedNote: "(from plan)"
+    over100: "Stock exceeds the capacity.", negStock: "Stock is negative. Check whether a purchase is missing.", usedNote: "(from plan)",
+    showCode: "Show code", hideCode: "Hide code", checking: "Checking…", csv: "Export CSV", kind: "Type", futureDate: "The date is after today. Is it right?"
   }
 };
