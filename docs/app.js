@@ -3,8 +3,8 @@
 var CFG=window.FUEL_CONFIG, I18N=window.I18N;
 var $=function(id){return document.getElementById(id)};
 var LS=window.localStorage;
-var nl=(navigator.language||'').slice(0,2);
-var lang=LS.getItem('fuel_lang')||(nl==='ja'?'ja':nl==='en'?'en':'pt');
+var FIRST=!LS.getItem('fuel_lang'); /* 初めて開いた。言語を選んでもらう(それまではポルトガル語) */
+var lang=LS.getItem('fuel_lang')||'pt';
 if(!I18N[lang]) lang='pt';
 var DEMO=!CFG.ENDPOINT;
 var COMBS=['gasoleo','gasolina'];
@@ -20,13 +20,15 @@ var WIDE=window.matchMedia('(min-width:1000px)');
 var S={base:[],movs:[],code:LS.getItem('fuel_code')||'',admin:false,tipo:'compra',filtro:'todos',filtroC:'todos',q:'',
        comb:'gasoleo',cFuel:'gasoleo',cPer:'w',tab:'stock',page:null,
        loaded:false,err:false,online:true,sendErr:'',errKind:'',sending:null,editId:null,
-       nome:LS.getItem('fuel_nome')||''};
+       nome:LS.getItem('fuel_nome')||'',cfgBase:null,cfg:null,dest:''};
 var Q=loadJSON('fuel_queue',[]);
-(function(){var c=loadJSON('fuel_cache',null);if(c&&c.movs){S.base=c.movs;S.loaded=true;S.cached=c.at}})();
+(function(){var c=loadJSON('fuel_cache',null);if(c&&c.movs){S.base=c.movs;S.cfgBase=c.cfg||null;S.loaded=true;S.cached=c.at}})();
 
 function loadJSON(k,d){try{var v=JSON.parse(LS.getItem(k)||'null');return v==null?d:v}catch(e){return d}}
 function saveQ(){LS.setItem('fuel_queue',JSON.stringify(Q))}
-function saveCache(){LS.setItem('fuel_cache',JSON.stringify({movs:S.base,at:Date.now()}))}
+function saveCache(){LS.setItem('fuel_cache',JSON.stringify({movs:S.base,cfg:S.cfgBase,at:Date.now()}))}
+/* サーバーの答えを受け取る(古い Apps Script は cfg を返さず cap だけ返す) */
+function takeServer(r){S.base=r.movs;if(r.cfg)S.cfgBase=r.cfg;else if(r.cap&&!S.cfgBase)S.cfgBase={cap:{gasoleo:+r.cap||0}};S.cached=Date.now();saveCache()}
 
 function t(k,v){var s=(I18N[lang]&&I18N[lang][k])||I18N.pt[k]||k;if(v)for(var x in v)s=s.split('{'+x+'}').join(v[x]);return s}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -72,7 +74,34 @@ function applyOp(movs,a,p){
   }
   return movs;
 }
-function recompute(){var m=S.base.slice();Q.forEach(function(it){m=applyOp(m,it.a,it.p)});S.movs=m}
+function recompute(){
+  var m=S.base.slice(),c=cloneCfg(S.cfgBase);
+  Q.forEach(function(it){m=applyOp(m,it.a,it.p);c=applyCfg(c,it.a,it.p)});
+  S.movs=m;S.cfg=c;
+}
+
+/* ---------- 設定(使い道の選択肢・タンクの容量・量のボタン) ----------
+   正本はスプレッドシートの config シート。端末ではサーバーの値に、まだ送っていない操作を重ねて使う。
+   記録には使い道を「名前」のまま書くので、選択肢を消しても昔の記録は変わらない。 */
+var DEF_CFG={dest:['Viatura','Gerador'],cap:{gasoleo:0,gasolina:0},rapido:[20,50,100,200]};
+function dkey(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ')}
+function findDest(l,d){var k=dkey(d);return l.filter(function(x){return dkey(x)===k})[0]}
+function cloneCfg(c){
+  c=c||{};var cap=c.cap||{};
+  return{dest:(c.dest||DEF_CFG.dest).slice(),cap:{gasoleo:+cap.gasoleo||0,gasolina:+cap.gasolina||0},rapido:(c.rapido&&c.rapido.length?c.rapido:DEF_CFG.rapido).slice()};
+}
+function parseRap(v){var o=[];String(v).split(/[;,\s]+/).forEach(function(x){var r=Math.round(num(x)*10)/10;if(r>0&&r<1e6&&o.indexOf(r)<0)o.push(r)});return o.slice(0,8)}
+function applyCfg(c,a,p){
+  if((a==='add'||a==='edit')&&p.tipo!=='compra'&&p.novo){var d=String(p.destino||'').trim();if(d&&d!=='Outro'&&!findDest(c.dest,d))c.dest.push(d.slice(0,40))}
+  else if(a==='cfg'){
+    var v=String(p.v==null?'':p.v).trim();
+    if(p.k==='dest+'){if(v&&v!=='Outro'&&!findDest(c.dest,v))c.dest.push(v.slice(0,40))}
+    else if(p.k==='dest-'){var k=dkey(v);c.dest=c.dest.filter(function(x){return dkey(x)!==k})}
+    else if(p.k==='cap'){var n=Math.round(+v*10)/10;if(COMBS.indexOf(p.comb)>=0&&n>=0)c.cap[p.comb]=n}
+    else if(p.k==='rapido'){var rs=v.split(',').map(Number).filter(function(x){return x>0});if(rs.length)c.rapido=rs}
+  }
+  return c;
+}
 function pendingIds(){var o={};Q.forEach(function(it){if(it.p&&it.p.id)o[it.p.id]=1});return o}
 
 /* ---------- 通信 ---------- */
@@ -81,11 +110,12 @@ function api(action,p){
   if(DEMO){
     return new Promise(function(res){
       var d=loadJSON('fuel_demo',{movs:[]}),ok=(p.token==='demo');
-      if(action==='list') return res({ok:true,movs:d.movs});
+      d.cfg=cloneCfg(d.cfg||{dest:DEF_CFG.dest,cap:{gasoleo:1000,gasolina:0}});
+      if(action==='list') return res({ok:true,movs:d.movs,cfg:d.cfg});
       if(action==='check') return res({ok:ok});
       if(!ok) return res({ok:false,error:'auth'});
-      d.movs=applyOp(d.movs,action,p);
-      LS.setItem('fuel_demo',JSON.stringify({movs:d.movs}));res({ok:true,movs:d.movs});
+      d.movs=applyOp(d.movs,action,p);d.cfg=applyCfg(d.cfg,action,p);
+      LS.setItem('fuel_demo',JSON.stringify(d));res({ok:true,movs:d.movs,cfg:d.cfg});
     });
   }
   var q=['action='+encodeURIComponent(action)];
@@ -209,6 +239,7 @@ function renderStock(C){
       +'<div class="fbig">'+esc(t('stock'))+'<b class="num'+(c.stock<0?' bad':'')+'">'+esc(fmtL(c.stock))+'<small>L</small></b></div>'
       +'<div class="fsub"><div>'+esc(t('reserved'))+'<b class="num">'+esc(fmtL(c.resv))+' L</b></div>'
       +'<div>'+esc(t('available'))+'<b class="num'+(c.avail<0?' bad':'')+'">'+esc(fmtL(c.avail))+' L</b></div></div>'
+      +capBar(f,c.stock)
       +(c.n?'<p class="fcov">'+esc(c.avg>0?t('coverDays',{d:Math.max(0,Math.floor(c.stock/c.avg)),a:fmtL(c.avg)}):t('coverNone'))+'</p>':'')
       +'</div>';
     if(c.plans.length)anyPlan=true;
@@ -221,6 +252,14 @@ function renderStock(C){
   else if(anyPlan)al.innerHTML='<div class="row"><span class="ic green">'+ico('checkc')+'</span><span class="rt">'+esc(t('allCovered'))+'</span></div>';
   al.hidden=!(bad.length||anyPlan);
   $('loginHint').innerHTML=S.admin?'':'<h3 class="ghead">'+esc(t('adminTitle'))+'</h3><div class="group"><button type="button" class="row nav" id="btnGoSet"><span class="ic gray">'+ico('key')+'</span><span class="rt">'+esc(t('loginToRecord'))+'</span>'+ico('chev','chev')+'</button></div>';
+}
+
+/* タンクの容量に対する今の在庫(容量が未設定なら出さない)。例: 620 ÷ 1000 × 100 = 62% */
+function capBar(f,stock){
+  var cap=S.cfg.cap[f];if(!(cap>0))return '';
+  var pct=Math.round(stock/cap*100),w=Math.max(0,Math.min(100,pct)),over=stock>cap;
+  return '<div class="fbar'+(over?' over':'')+(pct<=15?' low':'')+'" role="img" aria-label="'+esc(t('capOf',{p:pct,c:fmtL(cap)}))+'"><i class="f-'+f+'" style="width:'+w+'%"></i></div>'
+    +'<p class="fcap"><span>'+esc(t('capOf',{p:pct,c:fmtL(cap)}))+'</span>'+(over?'<b>'+esc(t('overCap'))+'</b>':'<span>'+esc(t('capFree',{l:fmtL(Math.max(0,cap-stock))}))+'</span>')+'</p>';
 }
 
 function emptyBox(icon,title,sub,btn){
@@ -255,8 +294,21 @@ function renderForm(C){
   $('formTitle').textContent=S.editId?t('editTitle'):t('sheetNew');
   $('btnSave').textContent=S.editId?t('update'):t('save');
   $('btnSaveTop').textContent=t('saveShort');
+  renderDest();
+  $('quick').innerHTML=S.cfg.rapido.map(function(r){return '<button type="button" data-q="'+r+'">+'+esc(fmtL(r))+'</button>'}).join('');
   dateWarn();
   preview(C);
+}
+
+/* 使い道の選び方: 一覧 + 「その他(書く)」。その他を選ぶと自由に書ける欄が出る */
+function renderDest(){
+  var sel=$('fDest'),list=S.cfg.dest.slice();
+  if(S.dest&&S.dest!=='Outro'&&!findDest(list,S.dest))list.push(S.dest); /* 一覧から消した使い道の記録を直すとき */
+  if(!S.dest||(S.dest!=='Outro'&&!findDest(list,S.dest)))S.dest=list[0]||'Outro';
+  var cur=S.dest==='Outro'?'Outro':findDest(list,S.dest);
+  sel.innerHTML=list.map(function(d){return '<option value="'+esc(d)+'">'+esc(destName(d))+'</option>'}).join('')+'<option value="Outro">'+esc(t('destOtherW'))+'</option>';
+  sel.value=cur;
+  $('wDestTxt').hidden=S.dest!=='Outro';
 }
 
 function renderSettings(){
@@ -268,6 +320,13 @@ function renderSettings(){
   eb.setAttribute('aria-pressed',vis?'true':'false');eb.title=t(vis?'hideCode':'showCode');eb.setAttribute('aria-label',eb.title);
   eb.querySelector('use').setAttribute('href',vis?'#i-eyex':'#i-eye');
   $('demoNote').hidden=!DEMO;$('demoNote').textContent=t('bannerDemo');
+  if(!S.admin)return;
+  var c=S.cfg;
+  [['cCapG','gasoleo'],['cCapP','gasolina']].forEach(function(x){var el=$(x[0]);if(document.activeElement!==el)el.value=c.cap[x[1]]>0?String(c.cap[x[1]]):''});
+  if(document.activeElement!==$('cRap'))$('cRap').value=c.rapido.join(', ');
+  $('cDest').innerHTML=c.dest.length?c.dest.map(function(d){
+    return '<div class="row drow"><button type="button" class="delc" data-ddel="'+esc(d)+'" aria-label="'+esc(t('destDel')+': '+destName(d))+'">'+ico('delc')+'</button><span class="rt">'+esc(destName(d))+'</span></div>';
+  }).join(''):'<div class="row"><span class="rt mut">'+esc(t('destNone'))+'</span></div>';
 }
 
 /* 履歴: 月ごとのまとまりで新しい順 */
@@ -552,7 +611,7 @@ function exportCsv(){
 /* ---------- 動作 ---------- */
 function load(){
   return api('list').then(function(r){
-    if(r&&r.ok&&r.movs){S.base=r.movs;S.loaded=true;S.err=false;S.online=true;S.cached=Date.now();saveCache()}
+    if(r&&r.ok&&r.movs){takeServer(r);S.loaded=true;S.err=false;S.online=true}
     else S.err=true;
   }).catch(function(){S.online=false;if(!S.loaded)S.err=false}).then(function(){render();return flush()});
 }
@@ -566,7 +625,7 @@ function checkAdmin(){
 
 /* 書き込みは必ず一度キューに入れてから送る。圏外ならキューに残り、電波が戻ると送られる */
 function mut(a,p){
-  if(S.nome&&a!=='del')p.quem=S.nome;
+  if(S.nome&&a!=='del'&&a!=='cfg')p.quem=S.nome;
   Q.push({a:a,p:p,t:Date.now()});saveQ();render();
   return flush();
 }
@@ -582,7 +641,7 @@ function flush(){
       var it=Q[0],p={};for(var k in it.p)p[k]=it.p[k];p.token=S.code;
       S.sending={a:done,b:total};render();
       api(it.a,p).then(function(r){
-        if(r&&r.ok){Q.shift();saveQ();done++;S.online=true;if(r.movs){S.base=r.movs;S.cached=Date.now();saveCache()}return step()}
+        if(r&&r.ok){Q.shift();saveQ();done++;S.online=true;if(r.movs)takeServer(r);return step()}
         S.sending=null;flushing=null;
         if(r&&r.error==='auth'){S.sendErr=t('errAuth',{time:hhmm()});S.errKind='auth';S.admin=false;LS.removeItem('fuel_code');S.code=''}
         else{S.sendErr=t('errServer',{time:hhmm(),e:(r&&r.error)||'?'});S.errKind='server'}
@@ -594,12 +653,12 @@ function flush(){
   return flushing;
 }
 
-function clearForm(){S.editId=null;$('fLitros').value='';$('fPreco').value='';$('fPreco').classList.remove('need');$('fNota').value='';$('fData').value=today()}
+function clearForm(){S.editId=null;$('fLitros').value='';$('fPreco').value='';$('fPreco').classList.remove('need');$('fNota').value='';$('fDestTxt').value='';$('fData').value=today()}
 function startEdit(id){
   var m=S.movs.filter(function(x){return x.id===id})[0];if(!m)return;
   S.editId=id;S.tipo=m.tipo;S.comb=combOf(m);$('fData').value=m.data;$('fLitros').value=String(m.litros);$('fNota').value=m.nota||'';
   $('fPreco').value=m.preco>0?String(m.preco):'';$('fPreco').classList.remove('need');
-  if(m.destino)$('fDest').value=m.destino;
+  S.dest=m.destino||'';$('fDestTxt').value='';
   openSheet();
 }
 function newRecord(){if(S.editId)clearForm();openSheet()}
@@ -608,7 +667,12 @@ document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-tab')){showTab(b.getAttribute('data-tab'));return}
   if(b.hasAttribute('data-open')){openPage({k:'rec',id:b.getAttribute('data-open'),from:S.tab});return}
-  if(b.hasAttribute('data-lang')){lang=b.getAttribute('data-lang');LS.setItem('fuel_lang',lang);render();return}
+  if(b.hasAttribute('data-lang')){lang=b.getAttribute('data-lang');LS.setItem('fuel_lang',lang);if(b.hasAttribute('data-first'))hideFirst();render();return}
+  if(b.hasAttribute('data-ddel')){
+    var dd=b.getAttribute('data-ddel');
+    showActions(t('destDelAsk',{d:destName(dd)}),[{label:t('destDel'),red:true,fn:function(){mut('cfg',{k:'dest-',v:dd});msg(t('cfgSaved'))}}]);return;
+  }
+  if(b.id==='btnDestAdd'){addDest();return}
   if(b.hasAttribute('data-ai')){var it=ACT[+b.getAttribute('data-ai')];closeActions();if(it&&it.fn)it.fn();return}
   if(b.id==='btnSend'){S.sendErr='';flush();return}
   if(b.id==='btnDrop'){Q.shift();saveQ();S.sendErr='';S.errKind='';render();flush();return}
@@ -643,12 +707,20 @@ function save(){
   if(!S.nome){closeSheet();showTab('set');msg(t('needName'),true);setTimeout(function(){$('fNome').focus()},60);return} /* 誰の記録か分かるように、名前がないと保存しない */
   var l=num($('fLitros').value);
   if(!(l>0)){msg(t('needLiters'),true);$('fLitros').focus();return}
-  var p={tipo:S.tipo,comb:S.comb,data:$('fData').value||today(),litros:Math.round(l*10)/10,nota:$('fNota').value.trim().slice(0,120),destino:S.tipo==='compra'?'':$('fDest').value};
+  var p={tipo:S.tipo,comb:S.comb,data:$('fData').value||today(),litros:Math.round(l*10)/10,nota:$('fNota').value.trim().slice(0,120),destino:''};
+  if(S.tipo!=='compra'){
+    if(S.dest==='Outro'){
+      var dt=$('fDestTxt').value.replace(/\s+/g,' ').trim().slice(0,40);
+      p.destino=dt?(findDest(S.cfg.dest,dt)||dt):'Outro';
+      if(dt)p.novo=1; /* 「その他」で書いたものだけ一覧に足す(消した選択肢が、昔の記録を直しただけで戻らないように) */ /* もう一覧にある名前なら、その書き方にそろえる。空なら「その他」のまま */
+    }else p.destino=S.dest;
+  }
   if(S.tipo==='compra'){ /* 購入は単価(MT/L)が必須 */
     var pr=num($('fPreco').value);
     if(!(pr>0)){msg(t('needPrice'),true);$('fPreco').classList.add('need');$('fPreco').focus();return}
     p.preco=Math.round(pr*100)/100;
   }
+  if(p.destino&&p.destino!=='Outro')S.dest=p.destino; /* 次の記録は今書いた使い道から始める */
   if(S.editId){p.id=S.editId;mut('edit',p)}else{p.id=uid();p.criado=Date.now();mut('add',p)}
   saving=true;$('btnSave').disabled=true;$('btnSaveTop').disabled=true;
   setTimeout(function(){saving=false;$('btnSave').disabled=false;$('btnSaveTop').disabled=false},900);
@@ -688,6 +760,35 @@ $('fNomeIn').addEventListener('input',function(){this.classList.remove('need')})
 onEnter($('fLitros'),save);
 onEnter($('fPreco'),save);
 onEnter($('fNota'),save);
+onEnter($('fDestTxt'),save);
+$('fDest').addEventListener('change',function(){S.dest=this.value;$('wDestTxt').hidden=S.dest!=='Outro';if(S.dest==='Outro')setTimeout(function(){$('fDestTxt').focus()},30)});
+
+/* 管理者の設定: 変えたらすぐ保存(キューに入れて送る。圏外でもあとで届く) */
+function setCap(el){
+  var f=el.getAttribute('data-cap'),raw=el.value.trim(),v=raw===''?0:num(raw);
+  if(!(v>=0)||v>=1e7){msg(t('badNum'),true);el.value=S.cfg.cap[f]>0?String(S.cfg.cap[f]):'';return}
+  v=Math.round(v*10)/10;if(v===S.cfg.cap[f])return;
+  mut('cfg',{k:'cap',comb:f,v:v});msg(t('cfgSaved'));
+}
+['cCapG','cCapP'].forEach(function(id){var el=$(id);el.addEventListener('change',function(){setCap(el)});onEnter(el,function(){el.blur()})});
+function setRap(){
+  var el=$('cRap'),rs=parseRap(el.value);
+  if(!rs.length){msg(t('badNum'),true);el.value=S.cfg.rapido.join(', ');return}
+  if(rs.join(',')===S.cfg.rapido.join(',')){el.value=rs.join(', ');return}
+  mut('cfg',{k:'rapido',v:rs.join(',')});msg(t('cfgSaved'));
+}
+$('cRap').addEventListener('change',setRap);onEnter($('cRap'),function(){$('cRap').blur()});
+function addDest(){
+  var el=$('cDestNew'),v=el.value.replace(/\s+/g,' ').trim().slice(0,40);
+  if(!v){el.focus();return}
+  if(v==='Outro'||findDest(S.cfg.dest,v)){msg(t('destExists'),true);return}
+  el.value='';mut('cfg',{k:'dest+',v:v});msg(t('cfgSaved'));
+}
+onEnter($('cDestNew'),addDest);
+
+/* 初めて開いたときの言語選び */
+function hideFirst(){FIRST=false;$('lfirst').hidden=true;document.body.classList.remove('lock')}
+if(FIRST){$('lfirst').hidden=false;document.body.classList.add('lock');setTimeout(function(){var b=$('lfirst').querySelector('button');if(b)b.focus({preventScroll:true})},50)}
 document.addEventListener('keydown',function(e){
   if(e.key!=='Escape')return;
   if($('asheet').classList.contains('on'))closeActions();

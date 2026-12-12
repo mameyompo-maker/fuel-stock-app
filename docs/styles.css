@@ -162,6 +162,13 @@ button.row:active,.row.tapable:active{background:var(--hl);transition:none}
 .fsub b{display:block;color:var(--label);font-size:20px;font-weight:600;letter-spacing:-.3px;margin-top:1px}
 .fsub b.bad{color:var(--redT)}
 .fcov{margin:10px 0 0;font-size:13px;color:var(--label2);line-height:1.38}
+/* タンクの容量に対する在庫 */
+.fbar{height:6px;border-radius:3px;background:var(--fill);margin-top:12px;overflow:hidden}
+.fbar i{display:block;height:100%;border-radius:3px;background:var(--f-gasoleo)}
+.fbar i.f-gasolina{background:var(--f-gasolina)}
+.fbar.low i{background:var(--red)}
+.fcap{display:flex;justify-content:space-between;gap:8px;margin:6px 0 0;font-size:13px;color:var(--label2);font-variant-numeric:tabular-nums}
+.fcap b{color:var(--orangeT);font-weight:600}
 
 /* 見通し */
 .alert{margin-top:12px}
@@ -257,6 +264,23 @@ svg.chart .hit.on{fill:var(--fill)}
 #pgBody .group+.group,#pgBody .group+.btn{margin-top:20px}
 #pgBody .group .row .rv{white-space:normal;max-width:62%}
 .langrow .rt{flex:1}.langrow .chk{width:20px;height:20px;color:var(--tint)}
+/* 管理者の設定: 使い道の一覧(左の赤い丸で消す) */
+.drow{gap:12px}
+.delc{flex:none;width:22px;height:22px;padding:0;border:0;background:none;color:var(--red);cursor:pointer;display:grid;place-items:center}
+.delc svg{width:22px;height:22px}
+.delc:active{opacity:.6}
+#cDestNew{flex:1}
+/* 初めて開いたときの言語選び */
+.lfirst{position:fixed;inset:0;z-index:60;background:var(--bg);display:grid;place-items:center;overflow:auto;
+  padding:calc(env(safe-area-inset-top) + 24px) 0 calc(env(safe-area-inset-bottom) + 24px)}
+.lfirst[hidden]{display:none}
+.lbox{width:100%;max-width:420px;text-align:center}
+.lic{width:76px;height:76px;margin:0 auto 14px;border-radius:18px;background:var(--orange);color:#fff;display:grid;place-items:center}
+.lic svg{width:44px;height:44px}
+.lbox h1{margin:0 0 8px;font-size:28px;font-weight:700;letter-spacing:.36px}
+.lbox p{margin:0 24px 22px;color:var(--label2);font-size:15px;line-height:1.45}
+.lbox .group{text-align:left}
+.lbox .lsmall{margin:14px 24px 0;font-size:12px}
 
 /* ---------- 右から入る画面(プッシュ遷移) ---------- */
 .page{z-index:25;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:-1px 0 0 var(--sep);visibility:hidden;padding-top:0}
@@ -352,3 +376,4 @@ svg.chart .hit.on{fill:var(--fill)}
   .segm button.on{outline:2px solid CanvasText}
   svg.chart .b.use{fill:CanvasText}
 }
+#cDest+.group{margin-top:10px}

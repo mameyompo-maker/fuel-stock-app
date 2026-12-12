@@ -27,6 +27,7 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.3 3.5h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8L4.2 16l1.8-1.6v-1.9L4.2 10.9 5.9 8l2.3.8 1.6-.9z"/><circle cx="12" cy="12" r="2.8"/></g></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-delc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -124,6 +125,27 @@
         <button type="button" class="row act red" id="btnOut"><span data-t="signOut"></span></button>
       </div>
       <p class="gfoot" data-t="nameLbl"></p>
+
+      <!-- 管理者だけの設定。変えると設定シート(config)に保存される -->
+      <h3 class="ghead" data-t="tanksHead"></h3>
+      <div class="group">
+        <label class="row field"><span class="ic f-gasoleo"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasoleo"></span><input type="text" id="cCapG" data-cap="gasoleo" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+        <label class="row field"><span class="ic f-gasolina"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasolina"></span><input type="text" id="cCapP" data-cap="gasolina" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+      </div>
+      <p class="gfoot" data-t="capHint"></p>
+
+      <h3 class="ghead" data-t="destHead"></h3>
+      <div class="group" id="cDest"></div>
+      <div class="group">
+        <div class="row field"><input type="text" id="cDestNew" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destNewPh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnDestAdd" data-t="destAdd"></button></div>
+      </div>
+      <p class="gfoot" data-t="destHint"></p>
+
+      <h3 class="ghead" data-t="quickHead"></h3>
+      <div class="group">
+        <label class="row field"><span class="rl" data-t="quickLbl"></span><input type="text" id="cRap" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="20, 50, 100, 200"><span class="unit">L</span></label>
+      </div>
+      <p class="gfoot" data-t="quickHint"></p>
     </div>
 
     <h3 class="ghead" data-t="general"></h3>
@@ -159,12 +181,13 @@
       <label class="row field"><span class="rl" data-t="date"></span><input type="date" id="fData"></label>
       <label class="row field"><span class="rl" data-t="liters"></span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
     </div>
-    <div class="quick"><button type="button" data-q="20">+20</button><button type="button" data-q="50">+50</button><button type="button" data-q="100">+100</button><button type="button" data-q="200">+200</button></div>
+    <div class="quick" id="quick"></div>
     <p class="gfoot warn" id="dWarn" hidden data-t="futureDate"></p>
     <div class="group">
       <label class="row field" id="wPreco"><span class="rl" data-t="priceShort"></span><input type="text" id="fPreco" inputmode="decimal" autocomplete="off" enterkeyhint="done" required data-tph="pricePh"><span class="unit">MT/L</span></label>
       <label class="row field" id="wDest"><span class="rl" data-t="dest"></span>
-        <select id="fDest"><option value="Viatura" data-t="destCar"></option><option value="Gerador" data-t="destGen"></option><option value="Outro" data-t="destOther"></option></select><svg class="chev"><use href="#i-chev"/></svg></label>
+        <select id="fDest"></select><svg class="chev"><use href="#i-chev"/></svg></label>
+      <label class="row field" id="wDestTxt" hidden><span class="rl" data-t="destTxt"></span><input type="text" id="fDestTxt" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destTxtPh"></label>
       <label class="row field"><span class="rl" data-t="note"></span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
     </div>
     <div class="pv" id="pv" hidden></div>
@@ -177,6 +200,21 @@
   <div class="agroup" id="aMain"></div>
   <button type="button" class="agroup acancel" id="aCancel" data-t="cancel"></button>
 </section>
+
+<!-- 初めて開いたときの言語の選択 -->
+<div class="lfirst" id="lfirst" role="dialog" aria-modal="true" aria-labelledby="lfTitle" hidden>
+  <div class="lbox">
+    <div class="lic"><svg><use href="#i-pump"/></svg></div>
+    <h1 id="lfTitle">Combustível</h1>
+    <p>Escolha o idioma<br>Choose your language<br>言語を選んでください</p>
+    <div class="group">
+      <button type="button" class="row langrow" data-lang="pt" data-first="1"><span class="rt">Português</span><svg class="chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="row langrow" data-lang="en" data-first="1"><span class="rt">English</span><svg class="chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="row langrow" data-lang="ja" data-first="1"><span class="rt">日本語</span><svg class="chev"><use href="#i-chev"/></svg></button>
+    </div>
+    <p class="lsmall">Pode mudar depois em Definições · You can change it later in Settings · あとから設定で変えられます</p>
+  </div>
+</div>
 
 <!-- 一時的な知らせ -->
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
