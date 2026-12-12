@@ -3,84 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#12140F">
+<meta name="theme-color" content="#13201b" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#eef3ef" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="google" content="notranslate">
 <title>Combustível</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<main id="palco">
 
-  <header class="login-head">
-    <div class="mark" data-t="mark">ADM · COMBUSTÍVEL</div>
-    <h1 data-t="title">Stock de gasóleo</h1>
+<!-- 上の帯: タンクと3つの数字 -->
+<header class="band top"><div class="wrap">
+  <div class="headrow">
+    <div>
+      <div class="mark" data-t="mark">ADM · COMBUSTÍVEL</div>
+      <h1 data-t="title">Stock de gasóleo</h1>
+    </div>
     <div class="idiomas" id="idiomas" role="group" aria-label="Language"></div>
-  </header>
+  </div>
 
   <div id="banner" class="banner" hidden></div>
   <div id="sync" class="sync" hidden></div>
   <div id="sendErr" class="banner error" hidden></div>
 
-  <!-- 在庫 -->
-  <section class="painel" id="pStock">
-    <div class="tankrow">
-      <div class="tank" aria-hidden="true">
-        <div class="fuel" id="tFuel"><div class="resv" id="tResv"></div></div>
-        <div class="tick" style="bottom:25%"></div><div class="tick" style="bottom:50%"></div><div class="tick" style="bottom:75%"></div>
-        <div class="pct" id="vPct"></div>
+  <div class="hero">
+    <div class="tank" aria-hidden="true">
+      <span class="cap" id="vCapT"></span>
+      <div class="fuel" id="tFuel"><div class="resv" id="tResv"></div></div>
+      <div class="tick" style="bottom:25%"></div><div class="tick" style="bottom:50%"></div><div class="tick" style="bottom:75%"></div>
+      <div class="pct" id="vPct"></div>
+    </div>
+    <div>
+      <div class="dial">
+        <div><span class="mut" data-t="stock">Stock</span><span class="big num" id="vStock">–</span></div>
+        <div style="--c:var(--res)"><span class="mut" data-t="reserved">Reservado</span><span class="big num" id="vResv">–</span></div>
+        <div style="--c:var(--bg)"><span class="mut" data-t="available">Disponível</span><span class="big num" id="vAvail">–</span></div>
       </div>
-      <div class="nums">
-        <div class="lbl" data-t="stock">Stock</div>
-        <div class="big" id="vStock">–</div>
-        <div class="row2">
-          <div><span class="lbl" data-t="reserved">Reservado</span><b id="vResv">–</b></div>
-          <div><span class="lbl" data-t="available">Disponível</span><b id="vAvail">–</b></div>
-        </div>
-        <div class="small" id="vCover"></div>
+      <div class="alert ok" id="alerta"><span id="alertTxt"></span><p id="vCover"></p></div>
+      <div class="capline"><span data-t="capacity">Capacidade</span> <b class="num" id="vCap">–</b>
+        <button class="sm light" id="btnCap" hidden data-t="edit">Alterar</button></div>
+      <div class="capedit" id="capEdit" hidden>
+        <input type="text" id="fCap" inputmode="decimal" autocomplete="off">
+        <button class="sm fuelbtn" id="btnCapOk" data-t="ok">OK</button>
+        <button class="sm light" id="btnCapNo" data-t="cancel">Cancelar</button>
       </div>
     </div>
-    <div class="capline"><span data-t="capacity">Capacidade</span> <b id="vCap">–</b>
-      <button class="btn mini" id="btnCap" hidden data-t="edit">Alterar</button></div>
-    <div class="inline capedit" id="capEdit" hidden>
-      <input type="text" id="fCap" inputmode="decimal" autocomplete="off">
-      <button class="btn mini principal" id="btnCapOk" data-t="ok">OK</button>
-      <button class="btn mini" id="btnCapNo" data-t="cancel">Cancelar</button>
-    </div>
-    <div id="alerta" class="banner error" hidden></div>
-  </section>
+  </div>
+</div></header>
 
-  <div class="cols">
+<main class="band"><div class="wrap cols">
+
   <div class="colA">
   <!-- 入力(管理者のみ) -->
-  <section class="painel" id="pForm" hidden>
+  <section class="card regcard" id="pForm" hidden>
     <h2 id="formTitle">Registar</h2>
     <div class="seg" id="seg" role="tablist">
       <button type="button" data-tipo="compra" class="on" data-t="buy">Compra +</button>
       <button type="button" data-tipo="uso" data-t="use">Uso −</button>
       <button type="button" data-tipo="reserva" data-t="plan">Uso previsto</button>
     </div>
-    <label class="fld"><span data-t="date">Data</span><input type="date" id="fData"></label>
+    <div class="row">
+      <label class="fld"><span data-t="date">Data</span><input type="date" id="fData"></label>
+      <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
+    </div>
     <div class="pv warnline" id="dWarn" hidden data-t="futureDate"></div>
-    <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
     <div class="quick" aria-label="+L">
-      <button type="button" class="btn mini" data-q="20">+20</button><button type="button" class="btn mini" data-q="50">+50</button>
-      <button type="button" class="btn mini" data-q="100">+100</button><button type="button" class="btn mini" data-q="200">+200</button>
+      <button type="button" class="sm" data-q="20">+20</button><button type="button" class="sm" data-q="50">+50</button>
+      <button type="button" class="sm" data-q="100">+100</button><button type="button" class="sm" data-q="200">+200</button>
     </div>
     <div class="pv" id="pv" hidden></div>
-    <label class="fld" id="wDest"><span data-t="dest">Destino</span>
-      <select id="fDest"><option value="Viatura" data-t="destCar">Viatura</option><option value="Gerador" data-t="destGen">Gerador</option><option value="Outro" data-t="destOther">Outro</option></select></label>
-    <label class="fld"><span data-t="note">Nota</span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
+    <div class="row">
+      <label class="fld" id="wDest"><span data-t="dest">Destino</span>
+        <select id="fDest"><option value="Viatura" data-t="destCar">Viatura</option><option value="Gerador" data-t="destGen">Gerador</option><option value="Outro" data-t="destOther">Outro</option></select></label>
+      <label class="fld"><span data-t="note">Nota</span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
+    </div>
     <button class="btn principal" id="btnSave">Registar</button>
     <button class="btn wide" id="btnCancel" hidden data-t="cancel">Cancelar</button>
   </section>
 
   <!-- 管理者 -->
-  <section class="painel quiet" id="pAdmin">
+  <section class="card quiet" id="pAdmin">
     <div id="adminOff">
       <h2 data-t="adminTitle">Administrador</h2>
       <p class="hint" data-t="adminHint"></p>
@@ -88,23 +95,23 @@
     </div>
     <div id="adminOn" hidden>
       <div class="adminrow"><span class="chip" data-t="adminOn">Modo administrador</span>
-      <button class="btn mini" id="btnOut" data-t="signOut">Sair</button></div>
+      <button class="sm" id="btnOut" data-t="signOut">Sair</button></div>
       <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" data-tph="namePh"></label>
     </div>
   </section>
-
   </div>
+
   <div class="colB">
-  <!-- 予定 -->
-  <section class="painel" id="pResv">
+  <!-- 予定と見通し -->
+  <section class="sec" id="pResv">
     <h2 data-t="plans">Usos previstos</h2>
-    <div id="lResv"></div>
+    <ul class="plan" id="lResv"></ul>
   </section>
 
   <!-- 履歴 -->
-  <section class="painel" id="pHist">
-    <div class="hhead"><h2 data-t="history">Histórico</h2><button type="button" class="btn mini" id="btnCsv" data-t="csv">CSV</button></div>
-    <div class="seg small" id="filtro">
+  <section class="sec" id="pHist">
+    <div class="hhead"><h2 data-t="history">Histórico</h2><button type="button" class="sm" id="btnCsv" data-t="csv">CSV</button></div>
+    <div class="filt" id="filtro">
       <button type="button" data-f="todos" class="on" data-t="fAll">Todos</button>
       <button type="button" data-f="compra" data-t="fBuy">Compras</button>
       <button type="button" data-f="uso" data-t="fUse">Usos</button>
@@ -113,16 +120,16 @@
   </section>
 
   <!-- 月別 -->
-  <section class="painel" id="pMes">
+  <section class="sec" id="pMes">
     <h2 data-t="monthly">Resumo mensal</h2>
     <div id="lMes"></div>
   </section>
-
-  </div>
   </div>
 
-  <footer class="appfoot"><span id="ver"></span> · <button class="lnk" id="btnReload" data-t="reload">Actualizar</button></footer>
-</main>
+</div></main>
+
+<footer class="appfoot"><span id="ver"></span> · <button class="lnk" id="btnReload" data-t="reload">Actualizar</button></footer>
+
 <script src="config.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>

@@ -117,36 +117,39 @@ function render(){
   /* 送信の状態(1行) */
   var sb=$('sync');
   if(S.sending){sb.className='sync warn';sb.innerHTML=esc(t('sending',{a:S.sending.a,b:S.sending.b}))}
-  else if(Q.length){sb.className='sync warn';sb.innerHTML='<span>'+esc(t('pending',{n:Q.length}))+'</span><button class="btn mini" id="btnSend">'+esc(t('sendNow'))+'</button>'}
+  else if(Q.length){sb.className='sync warn';sb.innerHTML='<span>'+esc(t('pending',{n:Q.length}))+'</span><button class="sm fuelbtn" id="btnSend">'+esc(t('sendNow'))+'</button>'}
   else if(S.loaded&&!DEMO&&S.online){sb.className='sync ok';sb.textContent=t('allSent')}
   else sb.className='sync';
   sb.hidden=!sb.className.match(/warn|ok/);
   var se=$('sendErr');
-  if(S.sendErr){se.hidden=false;se.innerHTML=esc(S.sendErr)+(S.errKind==='server'?' <button class="btn mini perigoso" id="btnDrop">'+esc(t('dropFirst'))+'</button>':'')}
+  if(S.sendErr){se.hidden=false;se.innerHTML=esc(S.sendErr)+(S.errKind==='server'?' <button class="sm light" id="btnDrop">'+esc(t('dropFirst'))+'</button>':'')}
   else se.hidden=true;
 
   var c=calc(),cap=S.cap||1;
   $('vStock').innerHTML=esc(fmtL(c.stock))+' <small>L</small>';
-  $('vResv').textContent=fmtL(c.resv)+' L';
-  var av=$('vAvail');av.textContent=fmtL(c.avail)+' L';av.className=c.avail<0?'bad':'';
-  $('vCap').textContent=fmtL(S.cap)+' L';
+  $('vResv').innerHTML=esc(fmtL(c.resv))+' <small>L</small>';
+  var av=$('vAvail');av.innerHTML=esc(fmtL(c.avail))+' <small>L</small>';av.className='big num'+(c.avail<0?' bad':'');
+  $('vCap').textContent=fmtL(S.cap)+' L';$('vCapT').textContent=fmtL(S.cap)+' L';
   $('vPct').textContent=Math.round(c.stock/cap*100)+'%';
   var fp=Math.max(0,Math.min(100,c.stock/cap*100));
   $('tFuel').style.height=fp+'%';
   var rp=c.stock>0?Math.max(0,Math.min(100,Math.min(c.resv,c.stock)/c.stock*100)):0;
   $('tResv').style.height=rp+'%';
   $('vCover').textContent=c.avg>0?t('coverDays',{d:Math.max(0,Math.floor(c.stock/c.avg)),a:fmtL(c.avg)}):t('coverNone');
-  var al=$('alerta');
-  if(c.short){al.textContent=t('alertShort',{date:fmtD(c.short.date),l:fmtL(c.short.l)});al.hidden=false}
-  else if(c.stock>S.cap){al.textContent=t('over100');al.hidden=false}
-  else if(c.stock<0){al.textContent=t('negStock');al.hidden=false}
-  else al.hidden=true;
+  /* 見通しの箱は常に出す: 足りないときは赤、足りているときは黄色 */
+  var al=$('alerta'),at=$('alertTxt'),bad=true;
+  if(c.short)at.textContent=t('alertShort',{date:fmtD(c.short.date),l:fmtL(c.short.l)});
+  else if(c.stock<0)at.textContent=t('negStock');
+  else if(c.stock>S.cap)at.textContent=t('over100');
+  else{at.textContent=c.plans.length?t('allCovered'):t('noPlans');bad=false}
+  al.className='alert '+(bad?'bad':'ok');
 
   $('btnCap').hidden=!S.admin||S.capEdit;$('capEdit').hidden=!S.capEdit;
   $('pForm').hidden=!S.admin;
   $('adminOff').hidden=S.admin;$('adminOn').hidden=!S.admin;
   if(document.activeElement!==$('fNome'))$('fNome').value=S.nome;
   $('wDest').hidden=(S.tipo==='compra');
+  $('pForm').classList.remove('t-compra','t-uso','t-reserva');$('pForm').classList.add('t-'+S.tipo);
   document.querySelectorAll('#seg button').forEach(function(b){b.className=b.getAttribute('data-tipo')===S.tipo?'on':''});
   document.querySelectorAll('#filtro button').forEach(function(b){b.className=b.getAttribute('data-f')===S.filtro?'on':''});
   if(!$('fData').value)$('fData').value=today();
@@ -160,36 +163,46 @@ function render(){
 
   var td=today(),pend=pendingIds(),h='';
   c.plans.forEach(function(p){
-    var neg=p.bal<0,tag=p.data<td?'<span class="tag">'+esc(t('late'))+'</span>':(p.data===td?'<span class="tag">'+esc(t('today'))+'</span>':'');
-    h+=itemHTML(p,pend,'<div class="t">'+esc(fmtD(p.data))+tag+'</div><div class="meta">'+esc(destName(p.destino))+metaTail(p)+'</div>'
-      +'<div class="meta '+(neg?'bad':'')+'">'+esc(neg?t('short'):t('remain'))+' '+esc(fmtL(Math.abs(p.bal)))+' L</div>',
-      '<div class="amt rsv">'+esc(fmtL(p.litros))+' L</div>',
-      '<button class="btn mini" data-act="used" data-id="'+esc(p.id)+'">'+esc(t('markUsed'))+'</button>');
+    var neg=p.bal<0,pd=pend[p.id],dd=String(p.data).split('-');
+    var tag=(p.data<td?'<span class="tag late">'+esc(t('late'))+'</span>':(p.data===td?'<span class="tag">'+esc(t('today'))+'</span>':''))
+      +(pd?'<span class="tag warn">'+esc(t('notSent'))+'</span>':'');
+    h+='<li class="'+(pd?'pend':'')+(S.editId===p.id?' sel':'')+'">'
+      +'<div><div class="d num">'+esc(dd.length===3?dd[2]+'/'+dd[1]:p.data)+'</div><div class="mut">'+esc(wday(p.data))+'</div></div>'
+      +'<div><b class="num">'+esc(fmtL(p.litros))+' L</b> · '+esc(destName(p.destino))+tag
+      +(p.nota||p.quem?'<div class="mut">'+esc([p.nota,p.quem].filter(Boolean).join(' · '))+'</div>':'')
+      +(S.admin?'<div class="acts"><button class="sm go" data-act="used" data-id="'+esc(p.id)+'">'+esc(t('markUsed'))+'</button>'+editDel(p.id)+'</div>':'')
+      +'</div>'
+      +'<div class="after num'+(neg?' bad':'')+'">'+esc(neg?t('short'):t('remain'))+'<br>'+esc(fmtL(Math.abs(p.bal)))+' L</div></li>';
   });
-  $('lResv').innerHTML=h||'<p class="hint">'+esc(t('noPlans'))+'</p>';
+  $('lResv').innerHTML=h||'<li class="empty">'+esc(t('noPlans'))+'</li>';
 
   var list=S.movs.filter(function(m){return m.tipo!=='reserva'&&(S.filtro==='todos'||m.tipo===S.filtro)}).sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:(b.criado||0)-(a.criado||0)}).slice(0,200);
-  h='';
-  list.forEach(function(m){
-    var buy=m.tipo==='compra';
-    h+=itemHTML(m,pend,'<div class="t">'+esc(fmtD(m.data))+'</div><div class="meta">'+esc(buy?t('fBuy'):t('fUse')+' · '+destName(m.destino))+metaTail(m)+'</div>',
-      '<div class="amt '+(buy?'pos':'neg')+'">'+(buy?'+':'−')+esc(fmtL(m.litros))+' L</div>','');
-  });
-  $('lHist').innerHTML=h||'<p class="hint">'+esc(t('noHist'))+'</p>';
+  if(list.length){
+    var L={d:t('date'),k:t('kind'),x:t('dest')+' · '+t('note'),l:t('liters'),q:t('nameLbl').replace(/\s*[(（].*$/,'')};
+    h='<table class="hist stack"><thead><tr><th>'+esc(L.d)+'</th><th>'+esc(L.k)+'</th><th>'+esc(L.x)+'</th><th class="r">'+esc(L.l)+'</th><th>'+esc(L.q)+'</th>'+(S.admin?'<th></th>':'')+'</tr></thead><tbody>';
+    list.forEach(function(m){
+      var buy=m.tipo==='compra',pd=pend[m.id];
+      var det=[buy?'':destName(m.destino),m.nota].filter(Boolean).join(' · ');
+      h+='<tr class="'+(pd?'pend':'')+(S.editId===m.id?' sel':'')+'">'
+        +'<td data-l="'+esc(L.d)+'" class="num">'+esc(fmtD(m.data))+'</td>'
+        +'<td data-l="'+esc(L.k)+'">'+esc(buy?t('fBuy'):t('fUse'))+(pd?' <span class="tag warn">'+esc(t('notSent'))+'</span>':'')+'</td>'
+        +'<td data-l="'+esc(L.x)+'">'+esc(det)+'</td>'
+        +'<td data-l="'+esc(L.l)+'" class="r num '+(buy?'plus':'minus')+'">'+(buy?'+':'−')+esc(fmtL(m.litros))+' L</td>'
+        +'<td data-l="'+esc(L.q)+'">'+esc(m.quem||'')+'</td>'
+        +(S.admin?'<td><div class="acts">'+editDel(m.id)+'</div></td>':'')+'</tr>';
+    });
+    $('lHist').innerHTML=h+'</tbody></table>';
+  }else $('lHist').innerHTML='<p class="hint">'+esc(t('noHist'))+'</p>';
 
   var ms=months();
   if(ms.length){
     h='<table class="mtab"><thead><tr><th>'+esc(t('month'))+'</th><th>'+esc(t('fBuy'))+'</th><th>'+esc(t('fUse'))+'</th></tr></thead><tbody>';
-    ms.forEach(function(r){h+='<tr><td>'+esc(fmtM(r.m))+'</td><td class="pos">+'+esc(fmtL(r.c))+'</td><td class="neg">−'+esc(fmtL(r.u))+'</td></tr>'});
+    ms.forEach(function(r){h+='<tr><td>'+esc(fmtM(r.m))+'</td><td class="plus num">+'+esc(fmtL(r.c))+'</td><td class="minus num">−'+esc(fmtL(r.u))+'</td></tr>'});
     $('lMes').innerHTML=h+'</tbody></table>';
   }else $('lMes').innerHTML='<p class="hint">'+esc(t('noHist'))+'</p>';
 }
-function metaTail(m){return (m.nota?' · '+esc(m.nota):'')+(m.quem?' · '+esc(m.quem):'')}
-function itemHTML(m,pend,main,amt,extra){
-  var p=pend[m.id];
-  return '<div class="item'+(p?' pend':'')+(S.editId===m.id?' sel':'')+'"><div class="main">'+main+(p?'<span class="tag warn">'+esc(t('notSent'))+'</span>':'')+'</div>'
-    +'<div>'+amt+(S.admin?'<div class="acts">'+extra+'<button class="btn mini" data-act="edit" data-id="'+esc(m.id)+'">'+esc(t('editBtn'))+'</button><button class="btn mini perigoso" data-act="del" data-id="'+esc(m.id)+'">'+esc(t('del'))+'</button></div>':'')+'</div></div>';
-}
+function editDel(id){return '<button class="sm" data-act="edit" data-id="'+esc(id)+'">'+esc(t('editBtn'))+'</button><button class="sm danger" data-act="del" data-id="'+esc(id)+'">'+esc(t('del'))+'</button>'}
+function wday(s){var p=String(s).split('-');if(p.length!==3)return '';return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString(LOC[lang],{weekday:'short'})}
 function destName(d){return d==='Viatura'?t('destCar'):d==='Gerador'?t('destGen'):d==='Outro'?t('destOther'):(d||'')}
 
 /* 入力中に結果を先に見せる */
