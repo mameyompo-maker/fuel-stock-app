@@ -2,12 +2,12 @@
  * @OnlyCurrentDoc
  * ↑ 権限を「このスプレッドシートだけ」に絞る(Google の高度な保護プログラムでも承認しやすくするため)。消さないこと。
  *
- * Fuel Stock — Google Apps Script (バックエンド v1.7.0)
+ * Fuel Stock — Google Apps Script (バックエンド v1.7.1)
  * 保存先: このスクリプトを「拡張機能 > Apps Script」から開いたスプレッドシート
  *
  * スクリプト プロパティ(プロジェクトの設定 > スクリプト プロパティ。公開ファイルには絶対に書かない):
- *   - ACTIVATION_CODE : 記録担当(現場チーフ)のコード。記録の追加・修正・削除・予定の実績化ができる
- *   - MASTER_CODE     : 上位管理者(マスター)のコード。ロック解除、監査ログ閲覧、タンク容量等の設定、コード変更、アーカイブもすべて可能
+ *   - ACTIVATION_CODE : 記録担当(現場チーフ)のコード。記録の追加・修正・削除・予定の実績化に加え、タンク容量・使い道選択肢・クイック数量の設定も可能
+ *   - MASTER_CODE     : 上位管理者(マスター)のコード。上記すべてに加え、ロック解除、監査ログ閲覧、コード変更、アーカイブが可能
  *                       ※ MASTER_CODE が未設定の間は、ACTIVATION_CODE でログインした画面から初回設定できる
  *   - FAIL_COUNT      : 連続コード誤入力の回数(自動管理)
  *   - LOCKED          : '1' のとき記録担当コードでのログインをロック(5回連続ミスで発動。MASTER_CODE でのロック解除が必要)
@@ -405,7 +405,37 @@ function handle_(p, isPost) {
     var resU = readAll_(); resU.role = au.role; return resU;
   }
 
-  // ---------- ここから下は上位管理者(master)専用 ----------
+  // タンク容量・使い道選択肢・クイック数量ボタンの設定は記録担当(chief)・上位管理者(master)の両方が変更可(変更履歴は audit に残す)
+  if (action === 'cap') { // 旧版互換
+    var cs = cfgSheet_(), cc = readCfg_(cs), vCap = Number(p.litros);
+    if (vCap >= 0) { cc.cap.gasoleo = vCap; writeCfg_(cc, cs); logAudit_('cfg', au.role, actor, 'cap:gasoleo', 'gasoleo', '', String(vCap)); }
+    var resCap = readAll_(); resCap.role = au.role; return resCap;
+  }
+
+  if (action === 'cfg') {
+    var sh2 = cfgSheet_(), cf = readCfg_(sh2), k = p.k, val = String(p.v == null ? '' : p.v).trim(), okc = true, bef = '', aft = '';
+    if (k === 'dest+') {
+      if (val && val !== 'Outro' && !hasDest_(cf.dest, val)) { cf.dest.push(val.slice(0, 40)); aft = '+ ' + val; }
+    } else if (k === 'dest-') {
+      bef = '- ' + val; cf.dest = cf.dest.filter(function (x) { return key_(x) !== key_(val); });
+    } else if (k === 'cap') {
+      var n = round1_(val);
+      if (COMBS.indexOf(p.comb) >= 0 && n >= 0 && n < 1e7) { bef = String(cf.cap[p.comb]); cf.cap[p.comb] = n; aft = String(n); }
+      else okc = false;
+    } else if (k === 'rapido') {
+      var rs = [];
+      val.split(/[,;\s]+/).forEach(function (x) { var r = round1_(x); if (r > 0 && r < 1e6 && rs.indexOf(r) < 0) rs.push(r); });
+      if (rs.length) { bef = cf.rapido.join(','); cf.rapido = rs.slice(0, 8); aft = cf.rapido.join(','); } else okc = false;
+    } else okc = false;
+    if (okc) {
+      writeCfg_(cf, sh2);
+      logAudit_('cfg', au.role, actor, String(k) + (p.comb ? ':' + p.comb : ''), p.comb || '', bef, aft);
+      var resC = readAll_(); resC.role = au.role; return resC;
+    }
+    return { ok: false, error: 'bad' };
+  }
+
+  // ---------- ここから下は上位管理者(master)専用(ロック解除・コード管理・監査ログ・アーカイブ) ----------
   if (au.role !== 'master') return { ok: false, error: 'forbidden' };
 
   if (action === 'unlock') {
@@ -484,35 +514,6 @@ function handle_(p, isPost) {
         'arquivados:' + arc.length + ' | gasoleo:' + cfA.saldo.gasoleo + ', gasolina:' + cfA.saldo.gasolina);
     }
     var resA = readAll_(); resA.archived = arc.length; resA.role = au.role; return resA;
-  }
-
-  if (action === 'cap') { // 旧版互換
-    var cs = cfgSheet_(), cc = readCfg_(cs), vCap = Number(p.litros);
-    if (vCap >= 0) { cc.cap.gasoleo = vCap; writeCfg_(cc, cs); logAudit_('cfg', 'master', actor, 'cap:gasoleo', 'gasoleo', '', String(vCap)); }
-    return readAll_();
-  }
-
-  if (action === 'cfg') {
-    var sh2 = cfgSheet_(), cf = readCfg_(sh2), k = p.k, val = String(p.v == null ? '' : p.v).trim(), okc = true, bef = '', aft = '';
-    if (k === 'dest+') {
-      if (val && val !== 'Outro' && !hasDest_(cf.dest, val)) { cf.dest.push(val.slice(0, 40)); aft = '+ ' + val; }
-    } else if (k === 'dest-') {
-      bef = '- ' + val; cf.dest = cf.dest.filter(function (x) { return key_(x) !== key_(val); });
-    } else if (k === 'cap') {
-      var n = round1_(val);
-      if (COMBS.indexOf(p.comb) >= 0 && n >= 0 && n < 1e7) { bef = String(cf.cap[p.comb]); cf.cap[p.comb] = n; aft = String(n); }
-      else okc = false;
-    } else if (k === 'rapido') {
-      var rs = [];
-      val.split(/[,;\s]+/).forEach(function (x) { var r = round1_(x); if (r > 0 && r < 1e6 && rs.indexOf(r) < 0) rs.push(r); });
-      if (rs.length) { bef = cf.rapido.join(','); cf.rapido = rs.slice(0, 8); aft = cf.rapido.join(','); } else okc = false;
-    } else okc = false;
-    if (okc) {
-      writeCfg_(cf, sh2);
-      logAudit_('cfg', 'master', actor, String(k) + (p.comb ? ':' + p.comb : ''), p.comb || '', bef, aft);
-      var resC = readAll_(); resC.role = au.role; return resC;
-    }
-    return { ok: false, error: 'bad' };
   }
 
   return { ok: false, error: 'unknown' };

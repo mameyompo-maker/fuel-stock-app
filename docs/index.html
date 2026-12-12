@@ -142,6 +142,29 @@
       </div>
       <p class="gfoot" data-t="nameLbl"></p>
 
+      <!-- 記録担当(チーフ)・上位管理者の共通設定: タンク容量・使い道の選択肢・量のボタン -->
+      <h3 class="ghead" data-t="tanksHead"></h3>
+      <div class="group">
+        <label class="row field"><span class="ic f-gasoleo"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasoleo"></span><input type="text" id="cCapG" data-cap="gasoleo" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+        <label class="row field"><span class="ic f-gasolina"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasolina"></span><input type="text" id="cCapP" data-cap="gasolina" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+        <button type="button" class="row act" id="btnSaveCap" data-t="saveCfgBtn"></button>
+      </div>
+      <p class="gfoot" data-t="capHint"></p>
+
+      <h3 class="ghead" data-t="destHead"></h3>
+      <div class="group" id="cDest"></div>
+      <div class="group">
+        <div class="row field"><input type="text" id="cDestNew" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destNewPh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnDestAdd" data-t="destAdd"></button></div>
+      </div>
+      <p class="gfoot" data-t="destHint"></p>
+
+      <h3 class="ghead" data-t="quickHead"></h3>
+      <div class="group">
+        <label class="row field"><span class="rl" data-t="quickLbl"></span><input type="text" id="cRap" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="20, 50, 100, 200"><span class="unit">L</span></label>
+        <button type="button" class="row act" id="btnSaveRap" data-t="saveCfgBtn"></button>
+      </div>
+      <p class="gfoot" data-t="quickHint"></p>
+
       <!-- 初回のみ: 上位管理者コードが未設定のときに表示 -->
       <div id="masterSetupBox" hidden>
         <h3 class="ghead" data-t="setupMasterHead"></h3>
@@ -151,35 +174,13 @@
         <p class="gfoot" data-t="setupMasterHint"></p>
       </div>
 
-      <!-- 上位管理者(master)だけの設定・監査領域 -->
+      <!-- 上位管理者(master)だけの専用領域: 監査ログ・アーカイブ・コード管理 -->
       <div id="masterSection" hidden>
         <h3 class="ghead" data-t="auditHead"></h3>
         <div class="group">
           <button type="button" class="row nav" id="btnAudit"><span class="ic indigo"><svg><use href="#i-shield"/></svg></span><span class="rt"><span class="rtitle" data-t="auditBtn"></span><small class="rsub" data-t="auditSub"></small></span><svg class="chev"><use href="#i-chev"/></svg></button>
           <button type="button" class="row nav" id="btnArchive"><span class="ic gray"><svg><use href="#i-box"/></svg></span><span class="rt" data-t="archiveBtn"></span><svg class="chev"><use href="#i-chev"/></svg></button>
         </div>
-
-        <h3 class="ghead" data-t="tanksHead"></h3>
-        <div class="group">
-          <label class="row field"><span class="ic f-gasoleo"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasoleo"></span><input type="text" id="cCapG" data-cap="gasoleo" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
-          <label class="row field"><span class="ic f-gasolina"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasolina"></span><input type="text" id="cCapP" data-cap="gasolina" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
-          <button type="button" class="row act" id="btnSaveCap" data-t="saveCfgBtn"></button>
-        </div>
-        <p class="gfoot" data-t="capHint"></p>
-
-        <h3 class="ghead" data-t="destHead"></h3>
-        <div class="group" id="cDest"></div>
-        <div class="group">
-          <div class="row field"><input type="text" id="cDestNew" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destNewPh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnDestAdd" data-t="destAdd"></button></div>
-        </div>
-        <p class="gfoot" data-t="destHint"></p>
-
-        <h3 class="ghead" data-t="quickHead"></h3>
-        <div class="group">
-          <label class="row field"><span class="rl" data-t="quickLbl"></span><input type="text" id="cRap" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="20, 50, 100, 200"><span class="unit">L</span></label>
-          <button type="button" class="row act" id="btnSaveRap" data-t="saveCfgBtn"></button>
-        </div>
-        <p class="gfoot" data-t="quickHint"></p>
 
         <div id="codesManageBox">
           <h3 class="ghead" data-t="codesHead"></h3>

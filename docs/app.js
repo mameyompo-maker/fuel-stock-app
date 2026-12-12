@@ -222,6 +222,11 @@ function api(action,p){
         LS.setItem('fuel_demo',JSON.stringify(d));
         return res({ok:true,movs:d.movs,cfg:d.cfg,role:role,auth:aState()});
       }
+      if(action==='cfg'){
+        d.cfg=applyCfg(d.cfg,action,p);logA('cfg',role,p.quem,p.k,'','',String(p.v||''));
+        LS.setItem('fuel_demo',JSON.stringify(d));
+        return res({ok:true,movs:d.movs,cfg:d.cfg,role:role,auth:aState()});
+      }
       if(role!=='master')return res({ok:false,error:'forbidden'});
       if(action==='unlock'){sec.locked=false;sec.fails=0;logA('unlock','master',p.quem,'','','locked','unlocked');LS.setItem('fuel_demo',JSON.stringify(d));return res({ok:true,auth:aState()})}
       if(action==='set_code'){
@@ -246,11 +251,6 @@ function api(action,p){
         if(cnt){d.movs=keep;logA('archive','master',p.quem,'< '+cut,'','','arquivados:'+cnt)}
         LS.setItem('fuel_demo',JSON.stringify(d));
         return res({ok:true,archived:cnt,movs:d.movs,cfg:d.cfg,role:role,auth:aState()});
-      }
-      if(action==='cfg'){
-        d.cfg=applyCfg(d.cfg,action,p);logA('cfg','master',p.quem,p.k,'','',String(p.v||''));
-        LS.setItem('fuel_demo',JSON.stringify(d));
-        return res({ok:true,movs:d.movs,cfg:d.cfg,role:role,auth:aState()});
       }
       res({ok:false,error:'unknown'});
     });
@@ -550,7 +550,6 @@ function renderSettings(){
   $('masterSection').hidden=!mas;
   $('codesManageBox').hidden=!!S.needsMaster;
 
-  if(!mas)return;
   var c=S.cfg;
   [['cCapG','gasoleo'],['cCapP','gasolina']].forEach(function(x){var el=$(x[0]);if(document.activeElement!==el)el.value=c.cap[x[1]]>0?String(c.cap[x[1]]):''});
   if(document.activeElement!==$('cRap'))$('cRap').value=c.rapido.join(', ');
@@ -1252,9 +1251,9 @@ onEnter($('fNota'),save);
 onEnter($('fDestTxt'),save);
 $('fDest').addEventListener('change',function(){S.dest=this.value;$('wDestTxt').hidden=S.dest!=='Outro';if(S.dest==='Outro')setTimeout(function(){$('fDestTxt').focus()},30)});
 
-/* 上位管理者の設定: 誤タップ防止のため明示的な「保存」ボタン(または Enter)で保存する */
+/* 記録担当・上位管理者の共通設定: 誤タップ防止のため明示的な「保存」ボタン(または Enter)で保存する */
 function saveCaps(){
-  if(!isMaster())return;
+  if(!S.admin)return;
   var changed=false,bad=false;
   [['cCapG','gasoleo'],['cCapP','gasolina']].forEach(function(x){
     var el=$(x[0]),f=x[1],raw=el.value.trim(),v=raw===''?0:num(raw);
@@ -1270,7 +1269,7 @@ onEnter($('cCapG'),saveCaps);
 onEnter($('cCapP'),saveCaps);
 
 function setRap(){
-  if(!isMaster())return;
+  if(!S.admin)return;
   var el=$('cRap'),rs=parseRap(el.value);
   if(!rs.length){msg(t('badNum'),true);el.value=S.cfg.rapido.join(', ');return}
   el.value=rs.join(', ');
@@ -1280,7 +1279,7 @@ function setRap(){
 onEnter($('cRap'),setRap);
 
 function addDest(){
-  if(!isMaster())return;
+  if(!S.admin)return;
   var el=$('cDestNew'),v=el.value.replace(/\s+/g,' ').trim().slice(0,40);
   if(!v){el.focus();return}
   if(v==='Outro'||findDest(S.cfg.dest,v)){msg(t('destExists'),true);return}
