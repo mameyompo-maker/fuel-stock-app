@@ -9,8 +9,9 @@
  * 画面は圏外のとき操作を端末にためて後から送るので、add は同じ id が来たら二重に書かない。
  */
 var SH_MOV = 'mov', SH_CFG = 'config';
-var HEAD = ['id', 'tipo', 'data', 'litros', 'nota', 'destino', 'criado', 'quem'];
+var HEAD = ['id', 'tipo', 'data', 'litros', 'nota', 'destino', 'criado', 'quem', 'comb', 'preco'];
 var TIPOS = ['compra', 'uso', 'reserva'];
+var COMBS = ['gasoleo', 'gasolina']; // 燃料の種類。空欄(古い記録)は gasoleo として読む
 
 function sheet_(name, header) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -20,7 +21,9 @@ function sheet_(name, header) {
 }
 function movSheet_() {
   var sh = sheet_(SH_MOV, HEAD);
-  if (sh.getLastColumn() < HEAD.length) sh.getRange(1, HEAD.length).setValue(HEAD[HEAD.length - 1]); // 旧版のシートに quem 列を足す
+  // 旧版のシートに足りない見出し(quem, comb, preco)を足す
+  var last = sh.getLastColumn();
+  if (last < HEAD.length) sh.getRange(1, last + 1, 1, HEAD.length - last).setValues([HEAD.slice(last)]);
   return sh;
 }
 function cfgSheet_() {
@@ -47,7 +50,7 @@ function readAll_() {
   var v = movSheet_().getDataRange().getValues(), movs = [];
   for (var i = 1; i < v.length; i++) {
     if (!v[i][0]) continue;
-    movs.push({ id: String(v[i][0]), tipo: v[i][1], data: fmtDate_(v[i][2]), litros: Number(v[i][3]), nota: String(v[i][4] || ''), destino: String(v[i][5] || ''), criado: Number(v[i][6]), quem: String(v[i][7] || '') });
+    movs.push({ id: String(v[i][0]), tipo: v[i][1], data: fmtDate_(v[i][2]), litros: Number(v[i][3]), nota: String(v[i][4] || ''), destino: String(v[i][5] || ''), criado: Number(v[i][6]), quem: String(v[i][7] || ''), comb: comb_(v[i][8]), preco: Number(v[i][9]) || 0 });
   }
   var cap = 1000, c = cfgSheet_().getDataRange().getValues();
   for (var j = 1; j < c.length; j++) if (c[j][0] === 'capacidade') cap = Number(c[j][1]) || 1000;
@@ -58,6 +61,8 @@ function findRow_(id) {
   for (var i = 1; i < v.length; i++) if (String(v[i][0]) === String(id)) return i + 1;
   return 0;
 }
+function comb_(s) { return COMBS.indexOf(s) >= 0 ? s : 'gasoleo'; }
+function preco_(s) { var n = Math.round(Number(s) * 100) / 100; return n > 0 ? n : ''; } // MT/L。購入のときだけ使う
 function newId_() { return Utilities.getUuid().slice(0, 8); }
 
 function doGet(e) {
@@ -74,12 +79,14 @@ function doGet(e) {
       else {
         var id = cleanId_(p.id), row = id ? findRow_(id) : 0;
         var vals = [tipo, "'" + cleanDate_(p.data), litros, txt_(p.nota, 120), txt_(p.destino, 20)];
+        var comb = comb_(p.comb), preco = tipo === 'compra' ? preco_(p.preco) : '';
         if (p.action === 'add') {
-          if (!row) movSheet_().appendRow([id || newId_()].concat(vals).concat([Number(p.criado) || Date.now(), txt_(p.quem, 30)]));
+          if (!row) movSheet_().appendRow([id || newId_()].concat(vals).concat([Number(p.criado) || Date.now(), txt_(p.quem, 30), comb, preco]));
           // 同じ id がもうある = 圏外からの再送。何もしない
         } else if (row) {
           movSheet_().getRange(row, 2, 1, 5).setValues([vals]);
           if (p.quem) movSheet_().getRange(row, 8).setValue(txt_(p.quem, 30));
+          movSheet_().getRange(row, 9, 1, 2).setValues([[comb, preco]]);
         }
         out = readAll_();
       }
@@ -89,11 +96,11 @@ function doGet(e) {
     } else if (p.action === 'used') {
       var rw = findRow_(p.id);
       if (rw) {
-        var x = movSheet_().getRange(rw, 1, 1, 8).getValues()[0];
+        var x = movSheet_().getRange(rw, 1, 1, 10).getValues()[0];
         if (x[1] === 'reserva') {
           movSheet_().deleteRow(rw);
           var nid = cleanId_(p.nid);
-          if (!nid || !findRow_(nid)) movSheet_().appendRow([nid || newId_(), 'uso', "'" + cleanDate_(p.data), x[3], (String(x[4] || '') + ' (reserva)').trim(), x[5], Date.now(), txt_(p.quem || x[7], 30)]);
+          if (!nid || !findRow_(nid)) movSheet_().appendRow([nid || newId_(), 'uso', "'" + cleanDate_(p.data), x[3], (String(x[4] || '') + ' (reserva)').trim(), x[5], Date.now(), txt_(p.quem || x[7], 30), comb_(x[8]), '']);
         }
       }
       out = readAll_();

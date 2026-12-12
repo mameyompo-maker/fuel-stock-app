@@ -21,10 +21,11 @@ window.I18N = {
     coverDays: "直近14日の平均({a} L/日)で約 {d} 日分", coverNone: "直近14日の使用がないため、日数は出せません。",
     alertShort: "{date} までに {l} L 足りなくなります。{l} L 以上の購入が必要です。",
     over100: "在庫が容量を超えています。", negStock: "在庫がマイナスです。購入の記録漏れがないか確認してください。", usedNote: "(予定から)",
-    showCode: "コードを表示", hideCode: "コードを隠す", checking: "確認中…", csv: "CSV で保存", kind: "種類", futureDate: "日付が今日より先になっています。合っていますか?"
+    showCode: "コードを表示", hideCode: "コードを隠す", checking: "確認中…", csv: "CSV で保存", kind: "種類",
+    gasoleo: "ディーゼル(軽油)", gasolina: "ガソリン", fuel: "燃料", price: "単価(MT/L)", pricePh: "例:85", needPrice: "購入の単価(1 L あたりの MT)を入れてください。", total: "合計", amount: "金額", chart: "使用量と購入量", byWeek: "週ごと", byMonth: "月ごと", weekOf: "{d} の週", avgUseW: "1週あたりの平均使用量", avgUseM: "1か月あたりの平均使用量", avgBuyW: "1週あたりの平均購入量", avgBuyM: "1か月あたりの平均購入量", avgNoteW: "終わった {n} 週の平均", avgNoteM: "終わった {n} か月の平均", avgNoteCur: "今の期間だけの値", spent: "購入額(表示中の期間)", avgPrice: "平均単価", useCost: "使用分の金額(目安)", useCostNote: "使用量 × 平均単価", avgLine: "使用の平均", tableView: "表で見る", period: "期間", noData: "まだ記録がありません。", noPrice: "単価なし", futureDate: "日付が今日より先になっています。合っていますか?"
   },
   pt: {
-    mark: "ADM · COMBUSTÍVEL", title: "Stock de gasóleo", stock: "Stock", reserved: "Reservado", available: "Disponível",
+    mark: "ADM · COMBUSTÍVEL", title: "Stock de combustível", stock: "Stock", reserved: "Reservado", available: "Disponível",
     capacity: "Capacidade do depósito", edit: "Alterar", newRecord: "Registar", editTitle: "Corrigir registo", buy: "Compra +", use: "Uso −", plan: "Uso previsto",
     date: "Data", liters: "Litros", dest: "Destino", destCar: "Viatura", destGen: "Gerador", destOther: "Outro",
     note: "Nota", notePh: "ex.: bomba, n.º da fatura", save: "Registar", update: "Guardar correção", cancel: "Cancelar", ok: "OK",
@@ -43,9 +44,10 @@ window.I18N = {
     over: "Excesso", remain: "Sobra", short: "Falta", surplus: "Sobra", late: "Atrasada", today: "Hoje", markUsed: "Marcar como usado",
     editBtn: "Corrigir", del: "Apagar", confirm: "Confirmar?", overCap: "acima da capacidade",
     coverDays: "Cerca de {d} dias com o consumo médio dos últimos 14 dias ({a} L/dia)", coverNone: "Sem consumo nos últimos 14 dias: não é possível estimar os dias.",
-    alertShort: "Vai faltar gasóleo a {date}: faltam {l} L. É preciso comprar pelo menos {l} L.",
+    alertShort: "Vai faltar a {date}: faltam {l} L. É preciso comprar pelo menos {l} L.",
     over100: "O stock excede a capacidade.", negStock: "O stock está negativo. Verifique se falta registar alguma compra.", usedNote: "(da previsão)",
-    showCode: "Mostrar código", hideCode: "Ocultar código", checking: "A verificar…", csv: "Exportar CSV", kind: "Tipo", futureDate: "A data é posterior a hoje. Está certa?"
+    showCode: "Mostrar código", hideCode: "Ocultar código", checking: "A verificar…", csv: "Exportar CSV", kind: "Tipo",
+    gasoleo: "Gasóleo", gasolina: "Gasolina", fuel: "Combustível", price: "Preço (MT/L)", pricePh: "ex.: 85", needPrice: "Escreva o preço da compra (MT por litro).", total: "Total", amount: "Valor", chart: "Consumo e compras", byWeek: "Por semana", byMonth: "Por mês", weekOf: "Semana de {d}", avgUseW: "Consumo médio por semana", avgUseM: "Consumo médio por mês", avgBuyW: "Compra média por semana", avgBuyM: "Compra média por mês", avgNoteW: "média das últimas {n} semanas completas", avgNoteM: "média dos últimos {n} meses completos", avgNoteCur: "só o período actual", spent: "Gasto em compras (período mostrado)", avgPrice: "Preço médio", useCost: "Valor do consumo (estimativa)", useCostNote: "consumo × preço médio", avgLine: "Média do consumo", tableView: "Ver em tabela", period: "Período", noData: "Ainda não há registos.", noPrice: "sem preço", futureDate: "A data é posterior a hoje. Está certa?"
   },
   en: {
     mark: "ADM · COMBUSTÍVEL", title: "Fuel stock", stock: "Stock", reserved: "Reserved", available: "Available",
@@ -67,8 +69,9 @@ window.I18N = {
     over: "Over", remain: "Left", short: "Short", surplus: "Left", late: "Overdue", today: "Today", markUsed: "Mark as used",
     editBtn: "Correct", del: "Delete", confirm: "Sure?", overCap: "over capacity",
     coverDays: "About {d} days at the average use of the last 14 days ({a} L/day)", coverNone: "No use in the last 14 days, so days of cover cannot be estimated.",
-    alertShort: "Fuel will run short by {date}: {l} L missing. Buy at least {l} L.",
+    alertShort: "Will run short by {date}: {l} L missing. Buy at least {l} L.",
     over100: "Stock exceeds the capacity.", negStock: "Stock is negative. Check whether a purchase is missing.", usedNote: "(from plan)",
-    showCode: "Show code", hideCode: "Hide code", checking: "Checking…", csv: "Export CSV", kind: "Type", futureDate: "The date is after today. Is it right?"
+    showCode: "Show code", hideCode: "Hide code", checking: "Checking…", csv: "Export CSV", kind: "Type",
+    gasoleo: "Diesel", gasolina: "Petrol", fuel: "Fuel", price: "Price (MT/L)", pricePh: "e.g. 85", needPrice: "Enter the purchase price (MT per litre).", total: "Total", amount: "Amount", chart: "Use and purchases", byWeek: "By week", byMonth: "By month", weekOf: "Week of {d}", avgUseW: "Average use per week", avgUseM: "Average use per month", avgBuyW: "Average purchase per week", avgBuyM: "Average purchase per month", avgNoteW: "average of the last {n} full weeks", avgNoteM: "average of the last {n} full months", avgNoteCur: "current period only", spent: "Spent on purchases (shown period)", avgPrice: "Average price", useCost: "Value of fuel used (estimate)", useCostNote: "use × average price", avgLine: "Average use", tableView: "Show as table", period: "Period", noData: "No records yet.", noPrice: "no price", futureDate: "The date is after today. Is it right?"
   }
 };

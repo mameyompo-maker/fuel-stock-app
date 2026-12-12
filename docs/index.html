@@ -31,29 +31,9 @@
   <div id="sync" class="sync" hidden></div>
   <div id="sendErr" class="banner error" hidden></div>
 
-  <div class="hero">
-    <div class="tank" aria-hidden="true">
-      <span class="cap" id="vCapT"></span>
-      <div class="fuel" id="tFuel"><div class="resv" id="tResv"></div></div>
-      <div class="tick" style="bottom:25%"></div><div class="tick" style="bottom:50%"></div><div class="tick" style="bottom:75%"></div>
-      <div class="pct" id="vPct"></div>
-    </div>
-    <div>
-      <div class="dial">
-        <div><span class="mut" data-t="stock">Stock</span><span class="big num" id="vStock">–</span></div>
-        <div style="--c:var(--res)"><span class="mut" data-t="reserved">Reservado</span><span class="big num" id="vResv">–</span></div>
-        <div style="--c:var(--bg)"><span class="mut" data-t="available">Disponível</span><span class="big num" id="vAvail">–</span></div>
-      </div>
-      <div class="alert ok" id="alerta"><span id="alertTxt"></span><p id="vCover"></p></div>
-      <div class="capline"><span data-t="capacity">Capacidade</span> <b class="num" id="vCap">–</b>
-        <button class="sm light" id="btnCap" hidden data-t="edit">Alterar</button></div>
-      <div class="capedit" id="capEdit" hidden>
-        <input type="text" id="fCap" inputmode="decimal" autocomplete="off">
-        <button class="sm fuelbtn" id="btnCapOk" data-t="ok">OK</button>
-        <button class="sm light" id="btnCapNo" data-t="cancel">Cancelar</button>
-      </div>
-    </div>
-  </div>
+  <!-- 燃料ごとの在庫(ディーゼル / ガソリン) -->
+  <div class="fuels" id="fuels"></div>
+  <div class="alert ok" id="alerta"><span id="alertTxt"></span><p id="vCover"></p></div>
 </div></header>
 
 <main class="band"><div class="wrap cols">
@@ -67,6 +47,10 @@
       <button type="button" data-tipo="uso" data-t="use">Uso −</button>
       <button type="button" data-tipo="reserva" data-t="plan">Uso previsto</button>
     </div>
+    <div class="seg segc" id="segC" role="group">
+      <button type="button" data-comb="gasoleo" class="on" data-t="gasoleo">Gasóleo</button>
+      <button type="button" data-comb="gasolina" data-t="gasolina">Gasolina</button>
+    </div>
     <div class="row">
       <label class="fld"><span data-t="date">Data</span><input type="date" id="fData"></label>
       <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
@@ -78,6 +62,7 @@
     </div>
     <div class="pv" id="pv" hidden></div>
     <div class="row">
+      <label class="fld" id="wPreco"><span data-t="price">Preço (MT/L)</span><input type="text" id="fPreco" inputmode="decimal" autocomplete="off" enterkeyhint="done" required data-tph="pricePh"></label>
       <label class="fld" id="wDest"><span data-t="dest">Destino</span>
         <select id="fDest"><option value="Viatura" data-t="destCar">Viatura</option><option value="Gerador" data-t="destGen">Gerador</option><option value="Outro" data-t="destOther">Outro</option></select></label>
       <label class="fld"><span data-t="note">Nota</span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
@@ -109,6 +94,18 @@
     <ul class="plan" id="lResv"></ul>
   </section>
 
+  <!-- グラフ: 週ごと・月ごとの使用量と購入量 -->
+  <section class="sec" id="pChart">
+    <h2 data-t="chart">Consumo e compras</h2>
+    <div class="filt">
+      <span class="fgroup" id="cFuel"><button type="button" data-cf="gasoleo" class="on" data-t="gasoleo">Gasóleo</button><button type="button" data-cf="gasolina" data-t="gasolina">Gasolina</button></span>
+      <span class="fgroup" id="cPer"><button type="button" data-cp="w" class="on" data-t="byWeek">Por semana</button><button type="button" data-cp="m" data-t="byMonth">Por mês</button></span>
+    </div>
+    <div class="stats" id="cStats"></div>
+    <div class="legend" id="cLegend"></div>
+    <div class="chartbox" id="cBox"><div class="tip" id="cTip" hidden></div></div>
+    <details class="tview"><summary data-t="tableView">Ver em tabela</summary><div id="cTable"></div></details>
+  </section>
   <!-- 履歴 -->
   <section class="sec" id="pHist">
     <div class="hhead"><h2 data-t="history">Histórico</h2><button type="button" class="sm" id="btnCsv" data-t="csv">CSV</button></div>
@@ -116,15 +113,14 @@
       <button type="button" data-f="todos" class="on" data-t="fAll">Todos</button>
       <button type="button" data-f="compra" data-t="fBuy">Compras</button>
       <button type="button" data-f="uso" data-t="fUse">Usos</button>
+      <span class="fsep"></span>
+      <button type="button" data-fc="todos" class="on" data-t="fAll">Todos</button>
+      <button type="button" data-fc="gasoleo" data-t="gasoleo">Gasóleo</button>
+      <button type="button" data-fc="gasolina" data-t="gasolina">Gasolina</button>
     </div>
     <div id="lHist"></div>
   </section>
 
-  <!-- 月別 -->
-  <section class="sec" id="pMes">
-    <h2 data-t="monthly">Resumo mensal</h2>
-    <div id="lMes"></div>
-  </section>
   </div>
 
 </div></main>
