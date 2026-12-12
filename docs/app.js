@@ -148,6 +148,8 @@ function render(){
   $('pForm').hidden=!S.admin;
   $('adminOff').hidden=S.admin;$('adminOn').hidden=!S.admin;
   if(document.activeElement!==$('fNome'))$('fNome').value=S.nome;
+  if(document.activeElement!==$('fNomeIn')&&!$('fNomeIn').value)$('fNomeIn').value=S.nome;
+  $('fNome').classList.toggle('need',S.admin&&!S.nome);
   $('wDest').hidden=(S.tipo==='compra');
   $('pForm').classList.remove('t-compra','t-uso','t-reserva');$('pForm').classList.add('t-'+S.tipo);
   document.querySelectorAll('#seg button').forEach(function(b){b.className=b.getAttribute('data-tipo')===S.tipo?'on':''});
@@ -310,6 +312,7 @@ $('fLitros').addEventListener('input',function(){preview()});
 var saving=false;
 $('btnSave').onclick=function(){
   if(saving)return; /* 二度押しで同じ記録が2件にならないように */
+  if(!S.nome){msg(t('needName'),true);$('fNome').focus();return} /* 誰の記録か分かるように、名前がないと保存しない */
   var l=num($('fLitros').value);
   if(!(l>0)){msg(t('needLiters'),true);$('fLitros').focus();return}
   var p={tipo:S.tipo,data:$('fData').value||today(),litros:Math.round(l*10)/10,nota:$('fNota').value.trim().slice(0,120),destino:S.tipo==='compra'?'':$('fDest').value};
@@ -321,11 +324,15 @@ $('btnCancel').onclick=function(){clearForm();render()};
 $('btnCap').onclick=function(){S.capEdit=true;$('fCap').value=String(S.cap);render();$('fCap').focus()};
 $('btnCapNo').onclick=function(){S.capEdit=false;render()};
 $('btnCapOk').onclick=function(){var v=num($('fCap').value);if(!(v>0))return;S.capEdit=false;S.cap=v;mut('cap',{litros:v})};
-$('fNome').addEventListener('change',function(){S.nome=$('fNome').value.trim().slice(0,30);LS.setItem('fuel_nome',S.nome)});
+$('fNome').addEventListener('change',function(){var v=$('fNome').value.trim().slice(0,30);if(!v){msg(t('needName'),true);$('fNome').value=S.nome;return}S.nome=v;LS.setItem('fuel_nome',v);render()});
 var checking=false;
 function codeDone(){checking=false;var b=$('btnCode');b.disabled=false;b.textContent=t('activate');$('fCode').type='password'}
 $('btnCode').onclick=function(){
+  /* 管理者モードに入るには名前が必要(誰が記録したか残すため) */
+  var nm=$('fNomeIn').value.trim().slice(0,30);
+  if(!nm){msg(t('needName'),true);$('fNomeIn').classList.add('need');$('fNomeIn').focus();return}
   var code=$('fCode').value.trim();if(!code||checking)return;
+  S.nome=nm;LS.setItem('fuel_nome',nm);
   checking=true;$('btnCode').disabled=true;$('btnCode').textContent=t('checking');
   api('check',{token:code}).then(function(r){codeDone();
     if(r&&r.ok){S.code=code;LS.setItem('fuel_code',code);S.admin=true;S.sendErr='';$('fCode').value='';render();flush()}
@@ -342,6 +349,8 @@ $('fData').addEventListener('input',dateWarn);$('fData').addEventListener('chang
 /* Enter で実行(日本語入力の変換確定の Enter は除く) */
 function onEnter(el,fn){el.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();fn()}})}
 onEnter($('fCode'),function(){$('btnCode').click()});
+onEnter($('fNomeIn'),function(){$('fCode').focus()});
+$('fNomeIn').addEventListener('input',function(){this.classList.remove('need')});
 onEnter($('fLitros'),function(){$('btnSave').click()});
 onEnter($('fNota'),function(){$('btnSave').click()});
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.editId){clearForm();render()}});

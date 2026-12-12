@@ -166,3 +166,4 @@ td.r,th.r{text-align:right}
   .stack td:empty{display:none}
   .hist .acts{justify-content:flex-start}
 }
+input.need{border-color:var(--bad);box-shadow:0 0 0 2px var(--bad)}

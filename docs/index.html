@@ -91,12 +91,13 @@
     <div id="adminOff">
       <h2 data-t="adminTitle">Administrador</h2>
       <p class="hint" data-t="adminHint"></p>
+      <label class="fld"><span data-t="nameLbl">Nome</span><input type="text" id="fNomeIn" maxlength="30" autocomplete="name" enterkeyhint="next" required data-tph="namePh"></label>
       <div class="inline"><div class="pw"><input type="password" id="fCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-tph="codePh"><button type="button" class="eye" id="btnEye" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><line class="slash" x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2"/></svg></button></div><button class="btn principal" id="btnCode" data-t="activate">Ativar</button></div>
     </div>
     <div id="adminOn" hidden>
       <div class="adminrow"><span class="chip" data-t="adminOn">Modo administrador</span>
       <button class="sm" id="btnOut" data-t="signOut">Sair</button></div>
-      <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" data-tph="namePh"></label>
+      <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" required data-tph="namePh"></label>
     </div>
   </section>
   </div>
