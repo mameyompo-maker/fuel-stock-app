@@ -12,8 +12,8 @@
 <meta name="google" content="notranslate">
 <title>Combustível</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon.jpg">
-<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -30,6 +30,9 @@
     <symbol id="i-delc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 3.5h6v2.5H9z"/><path d="m8.8 13 2.3 2.3 4.4-4.6"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 5 6.2v5.4c0 4.6 3 8.3 7 9.6 4-1.3 7-5 7-9.6V6.2z"/><path d="m9 12.2 2 2 4-4.2"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="4" rx="1"/><path d="M5 8.5v10a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-10"/><path d="M10 12.5h4"/></g></symbol>
     <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -51,7 +54,7 @@
 
 <!-- 下のタブ(広い画面では左の一覧になる) -->
 <nav class="tabbar" id="tabbar" role="tablist">
-  <div class="sbtitle">Combustível</div>
+  <div class="sbtitle" data-t="title">Combustível</div>
   <button type="button" class="tab on" data-tab="stock" role="tab"><svg><use href="#i-pump"/></svg><span data-t="tabStock">Stock</span></button>
   <button type="button" class="tab" data-tab="chart" role="tab"><svg><use href="#i-chart"/></svg><span data-t="tabChart">Gráfico</span></button>
   <button type="button" class="tab" data-tab="hist" role="tab"><svg><use href="#i-clock"/></svg><span data-t="tabHist">Histórico</span></button>
@@ -61,7 +64,7 @@
 <!-- 在庫 -->
 <section class="view on" id="v-stock">
   <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="title"></div>
-    <div class="nr"><button type="button" class="navbtn icon" id="btnAdd" hidden><svg><use href="#i-plus"/></svg></button></div></div></header>
+    <div class="nr"><button type="button" class="navbtn icon js-add" id="btnAdd" hidden><svg><use href="#i-plus"/></svg></button></div></div></header>
   <div class="lt"><h1 data-t="title"></h1><p class="ltsub" id="syncLine"></p></div>
   <div class="wrap">
     <div id="status"></div>
@@ -75,12 +78,19 @@
 
 <!-- グラフ -->
 <section class="view" id="v-chart">
-  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="chart"></div><div class="nr"></div></div></header>
+  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="chart"></div>
+    <div class="nr"><button type="button" class="navbtn icon js-add" hidden><svg><use href="#i-plus"/></svg></button></div></div></header>
   <div class="lt"><h1 data-t="chart"></h1></div>
   <div class="wrap">
     <div class="segrow">
       <div class="segm" id="cFuel"><button type="button" data-cf="gasoleo" data-t="gasoleoS"></button><button type="button" data-cf="gasolina" data-t="gasolina"></button></div>
       <div class="segm" id="cPer"><button type="button" data-cp="w" data-t="byWeek"></button><button type="button" data-cp="m" data-t="byMonth"></button></div>
+    </div>
+    <div class="pernav" id="perNav">
+      <button type="button" class="pnavbtn" id="btnPrevPer"><svg><use href="#i-back"/></svg></button>
+      <span class="perrange num" id="perRange"></span>
+      <button type="button" class="btn sm tinted" id="btnNowPer" hidden data-t="nowPer"></button>
+      <button type="button" class="pnavbtn" id="btnNextPer"><svg><use href="#i-chev"/></svg></button>
     </div>
     <div class="stats" id="cStats"></div>
     <div class="group chartcard" id="chartCard">
@@ -88,17 +98,19 @@
       <div class="chartbox" id="cBox"><div class="tip" id="cTip" hidden></div></div>
     </div>
     <details class="group tview" id="tview"><summary><span data-t="tableView"></span><svg class="chev"><use href="#i-chev"/></svg></summary><div id="cTable"></div></details>
+    <h3 class="ghead" id="destChartHead" data-t="byDestHead"></h3>
+    <div class="group" id="cDestBreak"></div>
   </div>
 </section>
 
 <!-- 履歴 -->
 <section class="view" id="v-hist">
   <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="history"></div>
-    <div class="nr"><button type="button" class="navbtn icon" id="btnCsvTop"><svg><use href="#i-up"/></svg></button></div></div></header>
+    <div class="nr"><button type="button" class="navbtn icon" id="btnCsvTop"><svg><use href="#i-up"/></svg></button><button type="button" class="navbtn icon js-add" hidden><svg><use href="#i-plus"/></svg></button></div></div></header>
   <div class="lt"><h1 data-t="history"></h1></div>
   <div class="wrap">
     <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="fSearch" autocomplete="off" enterkeyhint="search" data-tph="searchPh"><button type="button" class="sclear" id="btnClr" hidden><svg><use href="#i-xc"/></svg></button></label>
-    <div class="segm" id="filtro"><button type="button" data-f="todos" data-t="fAll"></button><button type="button" data-f="compra" data-t="fBuy"></button><button type="button" data-f="uso" data-t="fUse"></button></div>
+    <div class="segm" id="filtro"><button type="button" data-f="todos" data-t="fAll"></button><button type="button" data-f="compra" data-t="fBuy"></button><button type="button" data-f="uso" data-t="fUse"></button><button type="button" data-f="reserva" data-t="fPlan"></button><button type="button" data-f="ajuste" data-t="fAdj"></button></div>
     <div class="segm" id="filtroC"><button type="button" data-fc="todos" data-t="fAll"></button><button type="button" data-fc="gasoleo" data-t="gasoleoS"></button><button type="button" data-fc="gasolina" data-t="gasolina"></button></div>
     <div id="lHist"></div>
   </div>
@@ -111,6 +123,7 @@
   <div class="wrap">
     <h3 class="ghead" data-t="adminTitle"></h3>
     <div id="adminOff">
+      <div id="lockNotice" hidden></div>
       <div class="group">
         <label class="row field"><span class="rl" data-t="nameShort"></span><input type="text" id="fNomeIn" maxlength="30" autocomplete="name" enterkeyhint="next" required data-tph="namePh"></label>
         <div class="row field"><span class="rl" data-t="codeShort"></span><input type="password" id="fCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-tph="codePh"><button type="button" class="eye" id="btnEye" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div>
@@ -118,34 +131,64 @@
       <p class="gfoot" data-t="adminHint"></p>
       <button type="button" class="btn fill wide" id="btnCode" data-t="activate"></button>
     </div>
+
     <div id="adminOn" hidden>
+      <div id="lockManage" hidden></div>
+
       <div class="group">
-        <div class="row"><span class="ic green"><svg><use href="#i-key"/></svg></span><span class="rt" data-t="adminOn"></span><span class="rv" data-t="onLbl"></span></div>
+        <div class="row"><span class="ic green" id="roleIc"><svg><use href="#i-key"/></svg></span><span class="rt" id="roleLbl" data-t="adminOn"></span><span class="rv" data-t="onLbl"></span></div>
         <label class="row field"><span class="ic gray"><svg><use href="#i-person"/></svg></span><span class="rl" data-t="nameShort"></span><input type="text" id="fNome" maxlength="30" autocomplete="name" required data-tph="namePh"></label>
         <button type="button" class="row act red" id="btnOut"><span data-t="signOut"></span></button>
       </div>
       <p class="gfoot" data-t="nameLbl"></p>
 
-      <!-- 管理者だけの設定。変えると設定シート(config)に保存される -->
-      <h3 class="ghead" data-t="tanksHead"></h3>
-      <div class="group">
-        <label class="row field"><span class="ic f-gasoleo"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasoleo"></span><input type="text" id="cCapG" data-cap="gasoleo" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
-        <label class="row field"><span class="ic f-gasolina"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasolina"></span><input type="text" id="cCapP" data-cap="gasolina" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+      <!-- 初回のみ: 上位管理者コードが未設定のときに表示 -->
+      <div id="masterSetupBox" hidden>
+        <h3 class="ghead" data-t="setupMasterHead"></h3>
+        <div class="group">
+          <div class="row field"><input type="password" id="fMasterInit" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-tph="masterCodePh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnMasterInit" data-t="saveCodeBtn"></button></div>
+        </div>
+        <p class="gfoot" data-t="setupMasterHint"></p>
       </div>
-      <p class="gfoot" data-t="capHint"></p>
 
-      <h3 class="ghead" data-t="destHead"></h3>
-      <div class="group" id="cDest"></div>
-      <div class="group">
-        <div class="row field"><input type="text" id="cDestNew" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destNewPh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnDestAdd" data-t="destAdd"></button></div>
-      </div>
-      <p class="gfoot" data-t="destHint"></p>
+      <!-- 上位管理者(master)だけの設定・監査領域 -->
+      <div id="masterSection" hidden>
+        <h3 class="ghead" data-t="auditHead"></h3>
+        <div class="group">
+          <button type="button" class="row nav" id="btnAudit"><span class="ic indigo"><svg><use href="#i-shield"/></svg></span><span class="rt"><span class="rtitle" data-t="auditBtn"></span><small class="rsub" data-t="auditSub"></small></span><svg class="chev"><use href="#i-chev"/></svg></button>
+          <button type="button" class="row nav" id="btnArchive"><span class="ic gray"><svg><use href="#i-box"/></svg></span><span class="rt" data-t="archiveBtn"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+        </div>
 
-      <h3 class="ghead" data-t="quickHead"></h3>
-      <div class="group">
-        <label class="row field"><span class="rl" data-t="quickLbl"></span><input type="text" id="cRap" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="20, 50, 100, 200"><span class="unit">L</span></label>
+        <h3 class="ghead" data-t="tanksHead"></h3>
+        <div class="group">
+          <label class="row field"><span class="ic f-gasoleo"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasoleo"></span><input type="text" id="cCapG" data-cap="gasoleo" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+          <label class="row field"><span class="ic f-gasolina"><svg><use href="#i-drop"/></svg></span><span class="rl" data-t="gasolina"></span><input type="text" id="cCapP" data-cap="gasolina" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+          <button type="button" class="row act" id="btnSaveCap" data-t="saveCfgBtn"></button>
+        </div>
+        <p class="gfoot" data-t="capHint"></p>
+
+        <h3 class="ghead" data-t="destHead"></h3>
+        <div class="group" id="cDest"></div>
+        <div class="group">
+          <div class="row field"><input type="text" id="cDestNew" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destNewPh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnDestAdd" data-t="destAdd"></button></div>
+        </div>
+        <p class="gfoot" data-t="destHint"></p>
+
+        <h3 class="ghead" data-t="quickHead"></h3>
+        <div class="group">
+          <label class="row field"><span class="rl" data-t="quickLbl"></span><input type="text" id="cRap" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="20, 50, 100, 200"><span class="unit">L</span></label>
+          <button type="button" class="row act" id="btnSaveRap" data-t="saveCfgBtn"></button>
+        </div>
+        <p class="gfoot" data-t="quickHint"></p>
+
+        <div id="codesManageBox">
+          <h3 class="ghead" data-t="codesHead"></h3>
+          <div class="group">
+            <div class="row field"><span class="rl" data-t="chiefCodeLbl"></span><input type="password" id="fChiefNew" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-tph="chiefCodePh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnSaveChiefCode" data-t="saveCfgBtn"></button></div>
+            <div class="row field"><span class="rl" data-t="masterCodeLbl"></span><input type="password" id="fMasterNew" maxlength="64" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" data-tph="masterCodePh" style="text-align:left"><button type="button" class="btn sm tinted" id="btnSaveMasterCode" data-t="saveCfgBtn"></button></div>
+          </div>
+        </div>
       </div>
-      <p class="gfoot" data-t="quickHint"></p>
     </div>
 
     <h3 class="ghead" data-t="general"></h3>
@@ -155,17 +198,18 @@
       <button type="button" class="row nav" id="btnReload"><span class="ic orange"><svg><use href="#i-reload"/></svg></span><span class="rt" data-t="reload"></span><svg class="chev"><use href="#i-chev"/></svg></button>
       <div class="row"><span class="ic gray"><svg><use href="#i-info"/></svg></span><span class="rt" data-t="version"></span><span class="rv" id="ver"></span></div>
     </div>
+    <p class="gfoot" data-t="tzNote"></p>
     <p class="gfoot" id="demoNote" hidden></p>
   </div>
 </section>
 
-<!-- 右から入る画面(詳細・言語) -->
+<!-- 右から入る画面(詳細・言語・監査ログ) -->
 <section class="page" id="page" aria-hidden="true">
   <header class="nav"><div class="navbar"><div class="nl"><button type="button" class="navbtn back" id="btnBack"><svg><use href="#i-back"/></svg><span id="backLbl"></span></button></div><div class="nt" id="pgTitle"></div><div class="nr"></div></div></header>
   <div class="wrap" id="pgBody"></div>
 </section>
 
-<!-- 下から出るシート: 記録の入力(管理者のみ) -->
+<!-- 下から出るシート: 記録の入力(記録担当・上位管理者) -->
 <div class="scrim" id="scrim"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" aria-hidden="true">
   <div class="grab" id="grab"><i></i></div>
@@ -175,11 +219,11 @@
     <button type="button" class="navbtn strong" id="btnSaveTop"></button>
   </header>
   <div class="sbody" id="pForm">
-    <div class="segm" id="seg"><button type="button" data-tipo="compra" data-t="segBuy"></button><button type="button" data-tipo="uso" data-t="segUse"></button><button type="button" data-tipo="reserva" data-t="plan"></button></div>
+    <div class="segm" id="seg"><button type="button" data-tipo="compra" data-t="segBuy"></button><button type="button" data-tipo="uso" data-t="segUse"></button><button type="button" data-tipo="reserva" data-t="plan"></button><button type="button" data-tipo="ajuste" data-t="segAdj"></button></div>
     <div class="segm" id="segC"><button type="button" data-comb="gasoleo" data-t="gasoleoS"></button><button type="button" data-comb="gasolina" data-t="gasolina"></button></div>
     <div class="group">
       <label class="row field"><span class="rl" data-t="date"></span><input type="date" id="fData"></label>
-      <label class="row field"><span class="rl" data-t="liters"></span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+      <label class="row field"><span class="rl" id="litersLbl" data-t="liters"></span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
     </div>
     <div class="quick" id="quick"></div>
     <p class="gfoot warn" id="dWarn" hidden data-t="futureDate"></p>
@@ -188,6 +232,7 @@
       <label class="row field" id="wDest"><span class="rl" data-t="dest"></span>
         <select id="fDest"></select><svg class="chev"><use href="#i-chev"/></svg></label>
       <label class="row field" id="wDestTxt" hidden><span class="rl" data-t="destTxt"></span><input type="text" id="fDestTxt" maxlength="40" autocomplete="off" enterkeyhint="done" data-tph="destTxtPh"></label>
+      <label class="row field" id="wOdo"><span class="rl" data-t="odoLbl"></span><input type="text" id="fOdo" maxlength="24" autocomplete="off" enterkeyhint="done" data-tph="odoPh"></label>
       <label class="row field"><span class="rl" data-t="note"></span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
     </div>
     <div class="pv" id="pv" hidden></div>
