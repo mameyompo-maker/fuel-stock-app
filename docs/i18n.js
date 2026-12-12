@@ -75,3 +75,34 @@ window.I18N = {
     gasoleo: "Diesel", gasolina: "Petrol", fuel: "Fuel", price: "Price (MT/L)", pricePh: "e.g. 85", needPrice: "Enter the purchase price (MT per litre).", total: "Total", amount: "Amount", chart: "Use and purchases", byWeek: "By week", byMonth: "By month", weekOf: "Week of {d}", avgUseW: "Average use per week", avgUseM: "Average use per month", avgBuyW: "Average purchase per week", avgBuyM: "Average purchase per month", avgNoteW: "average of the last {n} full weeks", avgNoteM: "average of the last {n} full months", avgNoteCur: "current period only", spent: "Spent on purchases (shown period)", avgPrice: "Average price", useCost: "Value of fuel used (estimate)", useCostNote: "use × average price", avgLine: "Average use", tableView: "Show as table", period: "Period", noData: "No records yet.", noPrice: "no price", futureDate: "The date is after today. Is it right?"
   }
 };
+/* v1.5.0: iOS 風の画面で使う言葉 */
+Object.assign(window.I18N.ja, {
+  sheetNew: "新しい記録", saveShort: "保存", tabStock: "在庫", tabChart: "グラフ", tabHist: "履歴", tabSet: "設定", general: "一般", language: "言語", version: "バージョン", onLbl: "オン",
+  nameShort: "名前", codeShort: "コード", priceShort: "単価", segBuy: "購入", segUse: "使用", gasoleoS: "軽油",
+  searchPh: "メモ・使い道・名前で検索", noResults: "見つかりません", noResultsSub: "検索の言葉や絞り込みを変えてみてください。",
+  loginToRecord: "記録を追加するには、設定で管理者モードを有効にしてください。", goSettings: "設定を開く",
+  details: "詳細", delAsk: "この記録を削除しますか?この操作は取り消せません。", delRec: "記録を削除", recBy: "記録者",
+  afterPlan: "予定のあとの残り", statusLbl: "状態", noHistSub: "購入や使用を記録すると、ここに新しい順に並びます。",
+  noPlansSub: "使用予定を登録すると、今の在庫で足りるかをここで確かめられます。", noDataSub: "購入や使用を記録すると、週ごと・月ごとのグラフが表示されます。",
+  addRec: "記録を追加", updatedAt: "{time} に更新", outlook: "見通し"
+});
+Object.assign(window.I18N.pt, {
+  sheetNew: "Novo registo", saveShort: "Guardar", tabStock: "Stock", tabChart: "Gráfico", tabHist: "Histórico", tabSet: "Definições", general: "Geral", language: "Idioma", version: "Versão", onLbl: "Activo",
+  nameShort: "Nome", codeShort: "Código", priceShort: "Preço", segBuy: "Compra", segUse: "Uso", gasoleoS: "Gasóleo",
+  searchPh: "Pesquisar nota, destino, nome", noResults: "Sem resultados", noResultsSub: "Experimente outra palavra ou outro filtro.",
+  loginToRecord: "Para registar, active o modo administrador nas Definições.", goSettings: "Abrir Definições",
+  details: "Detalhe", delAsk: "Apagar este registo? Não é possível desfazer.", delRec: "Apagar registo", recBy: "Registado por",
+  afterPlan: "Sobra depois do uso", statusLbl: "Estado", noHistSub: "As compras e os usos registados aparecem aqui, do mais recente ao mais antigo.",
+  noPlansSub: "Registe um uso previsto para ver aqui se o stock chega.", noDataSub: "Registe compras e usos para ver o gráfico por semana e por mês.",
+  addRec: "Novo registo", updatedAt: "Actualizado às {time}", outlook: "Previsão"
+});
+Object.assign(window.I18N.en, {
+  sheetNew: "New record", saveShort: "Save", tabStock: "Stock", tabChart: "Chart", tabHist: "History", tabSet: "Settings", general: "General", language: "Language", version: "Version", onLbl: "On",
+  nameShort: "Name", codeShort: "Code", priceShort: "Price", segBuy: "Purchase", segUse: "Use", gasoleoS: "Diesel",
+  searchPh: "Search note, use, name", noResults: "No results", noResultsSub: "Try another word or filter.",
+  loginToRecord: "To add records, turn on administrator mode in Settings.", goSettings: "Open Settings",
+  details: "Details", delAsk: "Delete this record? This cannot be undone.", delRec: "Delete record", recBy: "Recorded by",
+  afterPlan: "Left after this use", statusLbl: "Status", noHistSub: "Purchases and uses you record appear here, newest first.",
+  noPlansSub: "Add a planned use to check here whether the stock is enough.", noDataSub: "Record purchases and uses to see the weekly and monthly chart.",
+  addRec: "Add record", updatedAt: "Updated {time}", outlook: "Outlook"
+});

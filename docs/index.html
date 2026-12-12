@@ -3,129 +3,183 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#13201b" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#eef3ef" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="google" content="notranslate">
 <title>Combustível</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-<!-- 上の帯: タンクと3つの数字 -->
-<header class="band top"><div class="wrap">
-  <div class="headrow">
-    <div>
-      <div class="mark" data-t="mark">ADM · COMBUSTÍVEL</div>
-      <h1 data-t="title">Stock de gasóleo</h1>
-    </div>
-    <div class="idiomas" id="idiomas" role="group" aria-label="Language"></div>
+<!-- 線画アイコン(SVG の部品) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2c3.4 4.2 6 7.6 6 10.8a6 6 0 0 1-12 0c0-3.2 2.6-6.6 6-10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pump" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="3.5" width="10" height="17" rx="2"/><path d="M6.5 7h5v4h-5z"/><path d="M14 9h2.2a1.8 1.8 0 0 1 1.8 1.8V16a1.5 1.5 0 0 0 3 0V8.5L18 6"/><path d="M3 20.5h12"/></g></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20h16"/><rect x="5.5" y="11" width="3" height="6.5" rx="1"/><rect x="10.5" y="6" width="3" height="11.5" rx="1"/><rect x="15.5" y="13" width="3" height="4.5" rx="1"/></g></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M10.3 3.5h3.4l.5 2.4 1.6.9 2.3-.8 1.7 2.9-1.8 1.6v1.9l1.8 1.6-1.7 2.9-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8L4.2 16l1.8-1.6v-1.9L4.2 10.9 5.9 8l2.3.8 1.6-.9z"/><circle cx="12" cy="12" r="2.8"/></g></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5.5 12.5 4.2 4.2L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-checkc" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.3 12.3 2.6 2.6 4.9-5.2"/></g></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 4.6 3.2 17.3A1.8 1.8 0 0 0 4.8 20h14.4a1.8 1.8 0 0 0 1.6-2.7L13.6 4.6a1.8 1.8 0 0 0-3.2 0z"/><path d="M12 9.5v4.2M12 16.8v.1"/></g></symbol>
+    <symbol id="i-wifix" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3.5 9a12.5 12.5 0 0 1 17 0M6.5 12.3a8 8 0 0 1 11 0M9.6 15.5a3.6 3.6 0 0 1 4.8 0"/><circle cx="12" cy="18.6" r=".6"/><path d="M4 4l16 16"/></g></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13"/></g></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.5 5.2 3.5 8.5s-1.1 6.1-3.5 8.5c-2.4-2.4-3.5-5.2-3.5-8.5s1.1-6.1 3.5-8.5z"/></g></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4.2h-4.2"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.1"/></g></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 8.5-8.5M16.5 6.5l2.5 2.5M14.5 8.5l2 2"/></g></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></g></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 4.5 4.5"/></g></symbol>
+    <symbol id="i-xc" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor"/><path d="m9 9 6 6M15 9l-6 6" stroke="var(--card)" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+    <symbol id="i-eyex" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 20 20 4"/></g></symbol>
+  </defs>
+</svg>
+
+<!-- 下のタブ(広い画面では左の一覧になる) -->
+<nav class="tabbar" id="tabbar" role="tablist">
+  <div class="sbtitle">Combustível</div>
+  <button type="button" class="tab on" data-tab="stock" role="tab"><svg><use href="#i-pump"/></svg><span data-t="tabStock">Stock</span></button>
+  <button type="button" class="tab" data-tab="chart" role="tab"><svg><use href="#i-chart"/></svg><span data-t="tabChart">Gráfico</span></button>
+  <button type="button" class="tab" data-tab="hist" role="tab"><svg><use href="#i-clock"/></svg><span data-t="tabHist">Histórico</span></button>
+  <button type="button" class="tab" data-tab="set" role="tab"><svg><use href="#i-gear"/></svg><span data-t="tabSet">Definições</span></button>
+</nav>
+
+<!-- 在庫 -->
+<section class="view on" id="v-stock">
+  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="title"></div>
+    <div class="nr"><button type="button" class="navbtn icon" id="btnAdd" hidden><svg><use href="#i-plus"/></svg></button></div></div></header>
+  <div class="lt"><h1 data-t="title"></h1><p class="ltsub" id="syncLine"></p></div>
+  <div class="wrap">
+    <div id="status"></div>
+    <div class="fuels" id="fuels"></div>
+    <div class="group alert" id="alerta"></div>
+    <h3 class="ghead" data-t="plans"></h3>
+    <div class="group list" id="lResv"></div>
+    <div id="loginHint"></div>
   </div>
+</section>
 
-  <div id="banner" class="banner" hidden></div>
-  <div id="sync" class="sync" hidden></div>
-  <div id="sendErr" class="banner error" hidden></div>
-
-  <!-- 燃料ごとの在庫(ディーゼル / ガソリン) -->
-  <div class="fuels" id="fuels"></div>
-  <div class="alert ok" id="alerta"><span id="alertTxt"></span><p id="vCover"></p></div>
-</div></header>
-
-<main class="band"><div class="wrap cols">
-
-  <div class="colA">
-  <!-- 入力(管理者のみ) -->
-  <section class="card regcard" id="pForm" hidden>
-    <h2 id="formTitle">Registar</h2>
-    <div class="seg" id="seg" role="tablist">
-      <button type="button" data-tipo="compra" class="on" data-t="buy">Compra +</button>
-      <button type="button" data-tipo="uso" data-t="use">Uso −</button>
-      <button type="button" data-tipo="reserva" data-t="plan">Uso previsto</button>
-    </div>
-    <div class="seg segc" id="segC" role="group">
-      <button type="button" data-comb="gasoleo" class="on" data-t="gasoleo">Gasóleo</button>
-      <button type="button" data-comb="gasolina" data-t="gasolina">Gasolina</button>
-    </div>
-    <div class="row">
-      <label class="fld"><span data-t="date">Data</span><input type="date" id="fData"></label>
-      <label class="fld"><span data-t="liters">Litros</span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"></label>
-    </div>
-    <div class="pv warnline" id="dWarn" hidden data-t="futureDate"></div>
-    <div class="quick" aria-label="+L">
-      <button type="button" class="sm" data-q="20">+20</button><button type="button" class="sm" data-q="50">+50</button>
-      <button type="button" class="sm" data-q="100">+100</button><button type="button" class="sm" data-q="200">+200</button>
-    </div>
-    <div class="pv" id="pv" hidden></div>
-    <div class="row">
-      <label class="fld" id="wPreco"><span data-t="price">Preço (MT/L)</span><input type="text" id="fPreco" inputmode="decimal" autocomplete="off" enterkeyhint="done" required data-tph="pricePh"></label>
-      <label class="fld" id="wDest"><span data-t="dest">Destino</span>
-        <select id="fDest"><option value="Viatura" data-t="destCar">Viatura</option><option value="Gerador" data-t="destGen">Gerador</option><option value="Outro" data-t="destOther">Outro</option></select></label>
-      <label class="fld"><span data-t="note">Nota</span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
-    </div>
-    <button class="btn principal" id="btnSave">Registar</button>
-    <button class="btn wide" id="btnCancel" hidden data-t="cancel">Cancelar</button>
-  </section>
-
-  <!-- 管理者 -->
-  <section class="card quiet" id="pAdmin">
-    <div id="adminOff">
-      <h2 data-t="adminTitle">Administrador</h2>
-      <p class="hint" data-t="adminHint"></p>
-      <label class="fld"><span data-t="nameLbl">Nome</span><input type="text" id="fNomeIn" maxlength="30" autocomplete="name" enterkeyhint="next" required data-tph="namePh"></label>
-      <div class="inline"><div class="pw"><input type="password" id="fCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-tph="codePh"><button type="button" class="eye" id="btnEye" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><line class="slash" x1="4" y1="20" x2="20" y2="4" stroke="currentColor" stroke-width="2"/></svg></button></div><button class="btn principal" id="btnCode" data-t="activate">Ativar</button></div>
-    </div>
-    <div id="adminOn" hidden>
-      <div class="adminrow"><span class="chip" data-t="adminOn">Modo administrador</span>
-      <button class="sm" id="btnOut" data-t="signOut">Sair</button></div>
-      <label class="fld" style="margin:12px 0 0"><span data-t="nameLbl">Nome</span><input type="text" id="fNome" maxlength="30" autocomplete="name" required data-tph="namePh"></label>
-    </div>
-  </section>
-  </div>
-
-  <div class="colB">
-  <!-- 予定と見通し -->
-  <section class="sec" id="pResv">
-    <h2 data-t="plans">Usos previstos</h2>
-    <ul class="plan" id="lResv"></ul>
-  </section>
-
-  <!-- グラフ: 週ごと・月ごとの使用量と購入量 -->
-  <section class="sec" id="pChart">
-    <h2 data-t="chart">Consumo e compras</h2>
-    <div class="filt">
-      <span class="fgroup" id="cFuel"><button type="button" data-cf="gasoleo" class="on" data-t="gasoleo">Gasóleo</button><button type="button" data-cf="gasolina" data-t="gasolina">Gasolina</button></span>
-      <span class="fgroup" id="cPer"><button type="button" data-cp="w" class="on" data-t="byWeek">Por semana</button><button type="button" data-cp="m" data-t="byMonth">Por mês</button></span>
+<!-- グラフ -->
+<section class="view" id="v-chart">
+  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="chart"></div><div class="nr"></div></div></header>
+  <div class="lt"><h1 data-t="chart"></h1></div>
+  <div class="wrap">
+    <div class="segrow">
+      <div class="segm" id="cFuel"><button type="button" data-cf="gasoleo" data-t="gasoleoS"></button><button type="button" data-cf="gasolina" data-t="gasolina"></button></div>
+      <div class="segm" id="cPer"><button type="button" data-cp="w" data-t="byWeek"></button><button type="button" data-cp="m" data-t="byMonth"></button></div>
     </div>
     <div class="stats" id="cStats"></div>
-    <div class="legend" id="cLegend"></div>
-    <div class="chartbox" id="cBox"><div class="tip" id="cTip" hidden></div></div>
-    <details class="tview"><summary data-t="tableView">Ver em tabela</summary><div id="cTable"></div></details>
-  </section>
-  <!-- 履歴 -->
-  <section class="sec" id="pHist">
-    <div class="hhead"><h2 data-t="history">Histórico</h2><button type="button" class="sm" id="btnCsv" data-t="csv">CSV</button></div>
-    <div class="filt" id="filtro">
-      <button type="button" data-f="todos" class="on" data-t="fAll">Todos</button>
-      <button type="button" data-f="compra" data-t="fBuy">Compras</button>
-      <button type="button" data-f="uso" data-t="fUse">Usos</button>
-      <span class="fsep"></span>
-      <button type="button" data-fc="todos" class="on" data-t="fAll">Todos</button>
-      <button type="button" data-fc="gasoleo" data-t="gasoleo">Gasóleo</button>
-      <button type="button" data-fc="gasolina" data-t="gasolina">Gasolina</button>
+    <div class="group chartcard" id="chartCard">
+      <div class="legend" id="cLegend"></div>
+      <div class="chartbox" id="cBox"><div class="tip" id="cTip" hidden></div></div>
     </div>
-    <div id="lHist"></div>
-  </section>
-
+    <details class="group tview" id="tview"><summary><span data-t="tableView"></span><svg class="chev"><use href="#i-chev"/></svg></summary><div id="cTable"></div></details>
   </div>
+</section>
 
-</div></main>
+<!-- 履歴 -->
+<section class="view" id="v-hist">
+  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="history"></div>
+    <div class="nr"><button type="button" class="navbtn icon" id="btnCsvTop"><svg><use href="#i-up"/></svg></button></div></div></header>
+  <div class="lt"><h1 data-t="history"></h1></div>
+  <div class="wrap">
+    <label class="search"><svg><use href="#i-search"/></svg><input type="search" id="fSearch" autocomplete="off" enterkeyhint="search" data-tph="searchPh"><button type="button" class="sclear" id="btnClr" hidden><svg><use href="#i-xc"/></svg></button></label>
+    <div class="segm" id="filtro"><button type="button" data-f="todos" data-t="fAll"></button><button type="button" data-f="compra" data-t="fBuy"></button><button type="button" data-f="uso" data-t="fUse"></button></div>
+    <div class="segm" id="filtroC"><button type="button" data-fc="todos" data-t="fAll"></button><button type="button" data-fc="gasoleo" data-t="gasoleoS"></button><button type="button" data-fc="gasolina" data-t="gasolina"></button></div>
+    <div id="lHist"></div>
+  </div>
+</section>
 
-<footer class="appfoot"><span id="ver"></span> · <button class="lnk" id="btnReload" data-t="reload">Actualizar</button></footer>
+<!-- 設定 -->
+<section class="view" id="v-set">
+  <header class="nav"><div class="navbar"><div class="nl"></div><div class="nt" data-t="tabSet"></div><div class="nr"></div></div></header>
+  <div class="lt"><h1 data-t="tabSet"></h1></div>
+  <div class="wrap">
+    <h3 class="ghead" data-t="adminTitle"></h3>
+    <div id="adminOff">
+      <div class="group">
+        <label class="row field"><span class="rl" data-t="nameShort"></span><input type="text" id="fNomeIn" maxlength="30" autocomplete="name" enterkeyhint="next" required data-tph="namePh"></label>
+        <div class="row field"><span class="rl" data-t="codeShort"></span><input type="password" id="fCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" data-tph="codePh"><button type="button" class="eye" id="btnEye" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div>
+      </div>
+      <p class="gfoot" data-t="adminHint"></p>
+      <button type="button" class="btn fill wide" id="btnCode" data-t="activate"></button>
+    </div>
+    <div id="adminOn" hidden>
+      <div class="group">
+        <div class="row"><span class="ic green"><svg><use href="#i-key"/></svg></span><span class="rt" data-t="adminOn"></span><span class="rv" data-t="onLbl"></span></div>
+        <label class="row field"><span class="ic gray"><svg><use href="#i-person"/></svg></span><span class="rl" data-t="nameShort"></span><input type="text" id="fNome" maxlength="30" autocomplete="name" required data-tph="namePh"></label>
+        <button type="button" class="row act red" id="btnOut"><span data-t="signOut"></span></button>
+      </div>
+      <p class="gfoot" data-t="nameLbl"></p>
+    </div>
+
+    <h3 class="ghead" data-t="general"></h3>
+    <div class="group">
+      <button type="button" class="row nav" id="btnLang"><span class="ic blue"><svg><use href="#i-globe"/></svg></span><span class="rt" data-t="language"></span><span class="rv" id="langVal"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="row nav" id="btnCsv"><span class="ic green"><svg><use href="#i-up"/></svg></span><span class="rt" data-t="csv"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+      <button type="button" class="row nav" id="btnReload"><span class="ic orange"><svg><use href="#i-reload"/></svg></span><span class="rt" data-t="reload"></span><svg class="chev"><use href="#i-chev"/></svg></button>
+      <div class="row"><span class="ic gray"><svg><use href="#i-info"/></svg></span><span class="rt" data-t="version"></span><span class="rv" id="ver"></span></div>
+    </div>
+    <p class="gfoot" id="demoNote" hidden></p>
+  </div>
+</section>
+
+<!-- 右から入る画面(詳細・言語) -->
+<section class="page" id="page" aria-hidden="true">
+  <header class="nav"><div class="navbar"><div class="nl"><button type="button" class="navbtn back" id="btnBack"><svg><use href="#i-back"/></svg><span id="backLbl"></span></button></div><div class="nt" id="pgTitle"></div><div class="nr"></div></div></header>
+  <div class="wrap" id="pgBody"></div>
+</section>
+
+<!-- 下から出るシート: 記録の入力(管理者のみ) -->
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="formTitle" aria-hidden="true">
+  <div class="grab" id="grab"><i></i></div>
+  <header class="shead" id="shead">
+    <button type="button" class="navbtn" id="btnCancel" data-t="cancel"></button>
+    <h2 id="formTitle"></h2>
+    <button type="button" class="navbtn strong" id="btnSaveTop"></button>
+  </header>
+  <div class="sbody" id="pForm">
+    <div class="segm" id="seg"><button type="button" data-tipo="compra" data-t="segBuy"></button><button type="button" data-tipo="uso" data-t="segUse"></button><button type="button" data-tipo="reserva" data-t="plan"></button></div>
+    <div class="segm" id="segC"><button type="button" data-comb="gasoleo" data-t="gasoleoS"></button><button type="button" data-comb="gasolina" data-t="gasolina"></button></div>
+    <div class="group">
+      <label class="row field"><span class="rl" data-t="date"></span><input type="date" id="fData"></label>
+      <label class="row field"><span class="rl" data-t="liters"></span><input type="text" id="fLitros" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0"><span class="unit">L</span></label>
+    </div>
+    <div class="quick"><button type="button" data-q="20">+20</button><button type="button" data-q="50">+50</button><button type="button" data-q="100">+100</button><button type="button" data-q="200">+200</button></div>
+    <p class="gfoot warn" id="dWarn" hidden data-t="futureDate"></p>
+    <div class="group">
+      <label class="row field" id="wPreco"><span class="rl" data-t="priceShort"></span><input type="text" id="fPreco" inputmode="decimal" autocomplete="off" enterkeyhint="done" required data-tph="pricePh"><span class="unit">MT/L</span></label>
+      <label class="row field" id="wDest"><span class="rl" data-t="dest"></span>
+        <select id="fDest"><option value="Viatura" data-t="destCar"></option><option value="Gerador" data-t="destGen"></option><option value="Outro" data-t="destOther"></option></select><svg class="chev"><use href="#i-chev"/></svg></label>
+      <label class="row field"><span class="rl" data-t="note"></span><input type="text" id="fNota" maxlength="120" data-tph="notePh"></label>
+    </div>
+    <div class="pv" id="pv" hidden></div>
+    <button type="button" class="btn fill wide" id="btnSave"></button>
+  </div>
+</section>
+
+<!-- アクションシート -->
+<section class="asheet" id="asheet" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="agroup" id="aMain"></div>
+  <button type="button" class="agroup acancel" id="aCancel" data-t="cancel"></button>
+</section>
+
+<!-- 一時的な知らせ -->
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="config.js"></script>
 <script src="i18n.js"></script>
