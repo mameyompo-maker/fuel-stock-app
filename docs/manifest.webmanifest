@@ -1,6 +1,6 @@
 {
-  "name": "Fuel Stock",
-  "short_name": "Fuel",
+  "name": "Combustível",
+  "short_name": "Combustível",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

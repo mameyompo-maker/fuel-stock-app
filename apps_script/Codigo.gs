@@ -28,9 +28,11 @@ function cfgSheet_() {
   if (sh.getLastRow() < 2) sh.appendRow(['capacidade', 1000]);
   return sh;
 }
+// アクセント記号の有無は区別しない(í と i を同じに扱う。スマホでアクセントを打たなくても通るように)
+function fold_(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim(); }
 function isAdmin_(token) {
   var code = PropertiesService.getScriptProperties().getProperty('ACTIVATION_CODE');
-  return !!code && String(token || '') === code;
+  return !!code && fold_(token) !== '' && fold_(token) === fold_(code);
 }
 function today_() { return Utilities.formatDate(new Date(), 'Africa/Maputo', 'yyyy-MM-dd'); }
 function fmtDate_(v) {

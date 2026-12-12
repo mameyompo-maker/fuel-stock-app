@@ -1,6 +1,6 @@
 window.I18N = {
   ja: {
-    mark: "ADM · 燃料", title: "燃料ストック", stock: "在庫", reserved: "予定(キープ)", available: "使える量",
+    mark: "ADM · COMBUSTÍVEL", title: "燃料ストック", stock: "在庫", reserved: "予定(キープ)", available: "使える量",
     capacity: "タンク容量", edit: "変更", newRecord: "記録する", editTitle: "記録を修正", buy: "購入 +", use: "使用 −", plan: "使用予定",
     date: "日付", liters: "リットル", dest: "使い道", destCar: "車両", destGen: "発電機", destOther: "その他",
     note: "メモ", notePh: "例:ガソリンスタンド、請求書番号", save: "記録する", update: "修正を保存", cancel: "やめる", ok: "OK",
@@ -46,7 +46,7 @@ window.I18N = {
     over100: "O stock excede a capacidade.", negStock: "O stock está negativo. Verifique se falta registar alguma compra.", usedNote: "(da previsão)"
   },
   en: {
-    mark: "ADM · FUEL", title: "Fuel stock", stock: "Stock", reserved: "Reserved", available: "Available",
+    mark: "ADM · COMBUSTÍVEL", title: "Fuel stock", stock: "Stock", reserved: "Reserved", available: "Available",
     capacity: "Tank capacity", edit: "Edit", newRecord: "New record", editTitle: "Correct record", buy: "Purchase +", use: "Use −", plan: "Planned use",
     date: "Date", liters: "Litres", dest: "Used for", destCar: "Vehicle", destGen: "Generator", destOther: "Other",
     note: "Note", notePh: "e.g. station, invoice no.", save: "Save", update: "Save correction", cancel: "Cancel", ok: "OK",
